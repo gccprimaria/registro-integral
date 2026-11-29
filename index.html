@@ -928,6 +928,17 @@ body.docente-mode .admin-only{display:none !important;}
     <div id="stats-mes"></div>
   </div>
 
+  <!-- Evolución por grado y mes -->
+  <div class="card">
+    <div class="slbl" style="margin-bottom:12px">Evolución por grado y mes</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:12px">
+      <select id="sg-tipo" onchange="renderStatsGrado()"><option value="convivencia">Convivencia</option><option value="academico">Académicos</option><option value="">Todos los casos</option></select>
+      <select id="sg-jornada" onchange="renderStatsGrado()"><option value="">Ambas jornadas</option></select>
+      <select id="sg-tipologia" onchange="renderStatsGrado()"><option value="">Toda tipología</option><option value="I">Tipo I</option><option value="II">Tipo II</option><option value="III">Tipo III</option></select>
+    </div>
+    <div id="stats-grado-mes"></div>
+  </div>
+
   <!-- Por grado -->
   <div class="card">
     <div class="slbl" style="margin-bottom:16px">Casos por grado</div>
@@ -6990,6 +7001,7 @@ function renderStats() {
   // Por mes (con filtros y comparación contra el mes anterior)
   smPoblarFiltros();
   renderStatsMes();
+  renderStatsGrado();
 
   // Por grado
   var gradoMap = {};
@@ -7027,6 +7039,79 @@ function renderStats() {
   cases.forEach(function(c) { if(c.teacher) docMap[c.teacher] = (docMap[c.teacher]||0)+1; });
   var docList = Object.entries(docMap).sort(function(a,b){return b[1]-a[1];}).slice(0,10).map(function(e){return{label:e[0],count:e[1]};});
   document.getElementById("stats-docentes").innerHTML = barChart(docList, "label", "count", "var(--amber)");
+}
+
+// ===== EVOLUCION POR GRADO Y MES =====
+function renderStatsGrado() {
+  var box = document.getElementById('stats-grado-mes'); if (!box) return;
+  var jSel = document.getElementById('sg-jornada'), jv = jSel.value;
+  var jornadas = {}; cases.forEach(function(c) { if (c.jornada) jornadas[c.jornada] = 1; });
+  jSel.innerHTML = '<option value="">Ambas jornadas</option>' + Object.keys(jornadas).sort().map(function(x) { return '<option>' + x + '</option>'; }).join('');
+  jSel.value = jv; jv = jSel.value;
+  var tipo = document.getElementById('sg-tipo').value, tl = document.getElementById('sg-tipologia');
+  tl.disabled = (tipo === 'academico'); var tpl = tl.disabled ? '' : tl.value;
+  var fechaOk = function(c) { return !isNaN(new Date(c.date).getTime()); };
+  var filas = cases.filter(function(c) {
+    if (tipo && c.type !== tipo) return false;
+    if (jv && c.jornada !== jv) return false;
+    if (tpl && c.tipologia !== tpl) return false;
+    return fechaOk(c);
+  });
+  if (!filas.length) { box.innerHTML = '<p style="color:var(--gray);font-size:0.9rem">No hay casos con esos filtros.</p>'; return; }
+  // meses desde el primer caso filtrado hasta hoy; se omiten los que no tienen ningun registro en la app
+  var actividad = {}; cases.forEach(function(c) { if (fechaOk(c)) actividad[smClave(new Date(c.date))] = 1; });
+  var minD = null, maxD = new Date();
+  filas.forEach(function(c) { var d = new Date(c.date); if (!minD || d < minD) minD = d; if (d > maxD) maxD = d; });
+  var meses = [], y = minD.getFullYear(), m = minD.getMonth(), yf = maxD.getFullYear(), mf = maxD.getMonth(), hoyK = smClave(new Date());
+  while (y < yf || (y === yf && m <= mf)) {
+    var k = y + '-' + String(m + 1).padStart(2, '0');
+    if (actividad[k]) meses.push({ k: k, ab: AG_MES_ABR[m] + (y !== new Date().getFullYear() ? " '" + String(y).slice(2) : ''), enCurso: k === hoyK });
+    m++; if (m > 11) { m = 0; y++; }
+  }
+  var grados = {}; cases.forEach(function(c) { if (c.grade) grados[c.grade] = 1; });
+  var lista = Object.keys(grados).sort();
+  var mat = {}, maxCelda = 0, totMes = {};
+  lista.forEach(function(g) { mat[g] = {}; });
+  filas.forEach(function(c) {
+    var k = smClave(new Date(c.date)); if (!mat[c.grade]) return;
+    mat[c.grade][k] = (mat[c.grade][k] || 0) + 1; totMes[k] = (totMes[k] || 0) + 1;
+  });
+  lista.forEach(function(g) { meses.forEach(function(x) { maxCelda = Math.max(maxCelda, mat[g][x.k] || 0); }); });
+  var rgb = tipo === 'academico' ? '59,130,246' : '239,68,68';
+  var completos = meses.filter(function(x) { return !x.enCurso; });
+  var ultK = completos.length ? completos[completos.length - 1].k : null, antK = completos.length > 1 ? completos[completos.length - 2].k : null;
+  var th = 'padding:7px 6px;font-size:0.72rem;font-weight:700;color:#fff;background:var(--navy);text-align:center;white-space:nowrap;';
+  var h = '<div style="overflow-x:auto"><table style="border-collapse:separate;border-spacing:0;width:100%;min-width:' + (150 + meses.length * 54) + 'px"><thead><tr><th style="' + th + 'text-align:left;border-radius:8px 0 0 0;padding-left:10px">Grado</th>'
+    + meses.map(function(x) { return '<th style="' + th + '">' + x.ab + (x.enCurso ? '*' : '') + '</th>'; }).join('')
+    + '<th style="' + th + '">Total</th><th style="' + th + 'border-radius:0 8px 0 0">' + (antK ? 'Último mes' : 'Tendencia') + '</th></tr></thead><tbody>';
+  function flecha(n, prev) {
+    if (prev === null || n === prev) return '';
+    return n > prev ? '<span style="color:#B91C1C;font-size:0.62rem;margin-left:2px">▲</span>' : '<span style="color:#15803D;font-size:0.62rem;margin-left:2px">▼</span>';
+  }
+  lista.forEach(function(g, gi) {
+    var tot = 0, prev = null, celdas = '';
+    meses.forEach(function(x) {
+      var n = mat[g][x.k] || 0; tot += n;
+      var alfa = n && maxCelda ? (0.1 + 0.4 * n / maxCelda) : 0;
+      celdas += '<td style="padding:7px 4px;text-align:center;font-size:0.82rem;border-bottom:1px solid #EEF2F7;' + (n ? 'font-weight:700;color:var(--navy);background:rgba(' + rgb + ',' + alfa.toFixed(2) + ')' : 'color:#B8C2D0') + '">' + (n || '·') + flecha(n, prev) + '</td>';
+      prev = n;
+    });
+    var tend = '<span style="color:var(--gray);font-size:0.75rem">-</span>';
+    if (ultK && antK) {
+      var a = mat[g][antK] || 0, b = mat[g][ultK] || 0, d = b - a;
+      tend = d === 0 ? '<span style="font-size:0.74rem;font-weight:700;color:#64748B">= igual</span>'
+        : (d > 0 ? '<span style="font-size:0.74rem;font-weight:700;color:#B91C1C">▲ +' + d + '</span>' : '<span style="font-size:0.74rem;font-weight:700;color:#15803D">▼ ' + d + '</span>');
+    }
+    h += '<tr><td style="padding:7px 10px;font-size:0.84rem;font-weight:700;color:var(--navy);border-bottom:1px solid #EEF2F7;white-space:nowrap">' + g + '</td>' + celdas
+      + '<td style="padding:7px 6px;text-align:center;font-size:0.84rem;font-weight:700;border-bottom:1px solid #EEF2F7">' + tot + '</td>'
+      + '<td style="padding:7px 6px;text-align:center;border-bottom:1px solid #EEF2F7;white-space:nowrap">' + tend + '</td></tr>';
+  });
+  var tT = 0; h += '<tr><td style="padding:8px 10px;font-size:0.82rem;font-weight:700;background:#F1F5F9">Total</td>'
+    + meses.map(function(x) { var n = totMes[x.k] || 0; tT += n; return '<td style="padding:8px 4px;text-align:center;font-size:0.82rem;font-weight:700;background:#F1F5F9">' + n + '</td>'; }).join('')
+    + '<td style="padding:8px 6px;text-align:center;font-size:0.84rem;font-weight:700;background:#F1F5F9">' + tT + '</td><td style="background:#F1F5F9"></td></tr>';
+  h += '</tbody></table></div><div style="font-size:0.74rem;color:var(--gray);margin-top:10px;line-height:1.5">▲ sube y ▼ baja frente al mes anterior. El color es más fuerte donde hay más casos. '
+    + (antK ? '"Último mes" compara el último mes completo con el anterior. ' : '') + (meses.some(function(x) { return x.enCurso; }) ? '* mes en curso. ' : '') + 'Los meses sin ningún registro en la app se omiten.</div>';
+  box.innerHTML = h;
 }
 
 // ===== EVOLUCION MENSUAL CON FILTROS Y TENDENCIA =====
