@@ -10,6 +10,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 window.addEventListener('load', function() {
   if (typeof window.supabase === 'undefined') {
@@ -337,6 +338,21 @@ table.ma-tabla{border-collapse:collapse;width:100%;font-size:0.8rem;min-width:64
 .ma-row-d{font-size:0.86rem;color:var(--text);white-space:pre-wrap;margin-top:6px}
 .ma-row-i{font-size:0.78rem;color:var(--gray);margin-top:4px}
 .ma-row-acc{display:flex;gap:6px;flex-wrap:wrap}
+/* ===== Vigencias (año escolar) ===== */
+.vig-box{padding:10px 22px 12px;border-bottom:1px solid rgba(255,255,255,0.12);flex-shrink:0}
+.vig-box label{display:block;font-size:0.68rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.6);margin-bottom:5px}
+.vig-box select{width:100%;padding:8px 10px;border-radius:9px;border:1.5px solid rgba(255,255,255,0.25);background:rgba(255,255,255,0.1);color:#fff;font-weight:700;font-size:0.9rem;font-family:'DM Sans',sans-serif}
+.vig-box select option{color:#0F2942}
+#vig-banner{display:none;position:fixed;top:0;left:var(--sidebar-w);right:0;z-index:90;background:#FEF3C7;border-bottom:2px solid var(--amber);color:#78350F;padding:10px 24px;font-size:0.86rem;font-weight:600;align-items:center;gap:12px;flex-wrap:wrap}
+#vig-banner button{background:var(--navy);color:#fff;border:none;border-radius:8px;padding:6px 12px;font-size:0.8rem;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif}
+body.vig-pasado #vig-banner{display:flex}
+body.vig-pasado .page{margin-top:48px}
+.vig-card{display:flex;flex-direction:column;gap:12px}
+.vig-card p{font-size:0.86rem;color:var(--text);line-height:1.55}
+.vig-datos{display:flex;gap:10px;flex-wrap:wrap}
+.vig-dato{background:var(--gray-bg);border-radius:10px;padding:8px 14px;font-size:0.78rem;color:var(--gray);font-weight:600}
+.vig-dato b{display:block;font-size:1.2rem;color:var(--navy)}
+@media print{#vig-banner{display:none !important}}
 </style>
 </head>
 <body>
@@ -351,6 +367,8 @@ table.ma-tabla{border-collapse:collapse;width:100%;font-size:0.8rem;min-width:64
 </div>
 <div id="admin-app">
 
+<div id="vig-banner" class="no-print"><span id="vig-banner-txt"></span><button onclick="vigCambiar(VIG_ACTIVA)">Volver al año actual</button></div>
+
 <nav>
   <div class="nav-top">
     <div class="brand-row">
@@ -358,6 +376,10 @@ table.ma-tabla{border-collapse:collapse;width:100%;font-size:0.8rem;min-width:64
       <div class="nav-title"><h1>Gimnasio ComfaCasanare</h1><p>Registro Integral</p></div>
     </div>
     <div class="badge" id="badge">0 casos</div>
+  </div>
+  <div class="vig-box admin-only" id="vig-box" style="display:none">
+    <label for="vig-sel">Año escolar</label>
+    <select id="vig-sel" onchange="vigCambiar(this.value)"></select>
   </div>
   <div class="nav-tabs">
     <button class="nav-tab active" onclick="showPage('dashboard')">📊 Panel</button>
@@ -1286,6 +1308,10 @@ table.ma-tabla{border-collapse:collapse;width:100%;font-size:0.8rem;min-width:64
           <option value="academico">Solo académico: anotaciones, asignaturas con dificultad, informes y compromisos</option>
         </select>
       </div>
+      <div class="field" id="inf-alcance-box" style="display:none">
+        <label class="lbl">Años incluidos</label>
+        <select id="inf-alcance"></select>
+      </div>
       <div class="fg2">
         <div class="field"><label class="lbl">Desde <span style="color:#94A3B8;font-weight:400;text-transform:none">(opcional)</span></label><input type="date" id="inf-desde"></div>
         <div class="field"><label class="lbl">Hasta <span style="color:#94A3B8;font-weight:400;text-transform:none">(opcional)</span></label><input type="date" id="inf-hasta"></div>
@@ -1909,6 +1935,16 @@ table.ma-tabla{border-collapse:collapse;width:100%;font-size:0.8rem;min-width:64
       <button class="btn btn-primary" onclick="updateCfg()">Guardar</button>
       <button class="btn btn-danger" onclick="resetApp()">Reiniciar app</button>
     </div>
+  </div>
+  <div class="card form-section vig-card" id="vig-config-card" style="display:none">
+    <div class="serif" style="font-size:1.05rem;color:var(--navy);font-weight:700">Años escolares</div>
+    <div class="vig-datos" id="vig-datos"></div>
+    <p>Cada año escolar queda guardado completo. El año activo es el que se abre por defecto y el único donde se puede registrar; los demás se consultan en modo solo lectura desde el selector del menú.</p>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="vigExportarExcel()">⬇ Exportar el año que estoy viendo a Excel</button>
+      <button class="btn btn-amber" id="vig-abrir-btn" onclick="vigAbrirNuevo()">Cerrar el año y abrir el siguiente</button>
+    </div>
+    <div class="ferr" id="vig-msg" style="min-height:18px"></div>
   </div>
 </div>
 
@@ -5626,7 +5662,244 @@ function adminLogin() {
 // ============================================================
 // SUPABASE (migracion en curso: Casos ya usa Supabase, el resto sigue en Apps Script)
 // ============================================================
-var sb = (typeof window.supabase !== 'undefined') ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+// ===== VIGENCIAS (año escolar) =====
+// Cada registro pertenece a una vigencia (año). La app muestra solo la vigencia que se esta
+// viendo (por defecto la activa). Las demas se consultan en modo solo lectura.
+// Esta capa se instala sobre el cliente de Supabase: las pantallas no cambian.
+var VIG_ACTIVA = null, VIG_VER = null, VIG_ANIOS = [], vigCfgPromesa = null, vigOverlayCache = {};
+var VIG_TABLAS = { registros: 1, casos: 1, quejas: 1, permisos: 1, solicitudes_jornada: 1, compromisos: 1, anotaciones: 1,
+  anotaciones_docente: 1, llegadas_tarde_estudiantes: 1, asistencia_personal: 1, seguimientos_docente: 1,
+  informes_asignatura: 1, revision_libros: 1, acciones_grupo: 1, historial_academico: 1 };
+var VIG_SOLO_BLOQUEA = { marcas_estudiante: 1, archivos_registro: 1, acciones_grupo_archivos: 1 };
+var VIG_ESCRIBE = { insert: 1, update: 1, delete: 1, upsert: 1 };
+
+function vigCargarConfig(raw) {
+  if (vigCfgPromesa) return vigCfgPromesa;
+  vigCfgPromesa = Promise.resolve().then(function() {
+    return raw.from('app_config').select('valor').eq('clave', 'vigencia_activa').maybeSingle();
+  }).then(function(r) {
+    if (!r || r.error || !r.data) return null;
+    var a = parseInt(r.data.valor, 10); if (!isFinite(a)) return null;
+    return Promise.all([
+      raw.from('estudiante_vigencia').select('vigencia').order('vigencia', { ascending: true }).limit(1),
+      raw.from('estudiante_vigencia').select('vigencia').order('vigencia', { ascending: false }).limit(1)
+    ]).then(function(rr) {
+      if (!rr[0] || rr[0].error || !rr[0].data || !rr[0].data.length) return null;   // aun no se corrio el SQL de vigencias
+      var min = Math.min(a, rr[0].data[0].vigencia), max = Math.max(a, rr[1].data[0].vigencia), lista = [];
+      for (var y = max; y >= min; y--) lista.push(y);
+      VIG_ANIOS = lista; return a;
+    });
+  }).catch(function() { return null; }).then(function(a) {
+    if (a === null) { VIG_ACTIVA = null; VIG_VER = null; return; }
+    VIG_ACTIVA = a; VIG_VER = a;
+    var b = document.body.classList;
+    if (!b.contains('docente-mode') && !b.contains('form-publico-mode')) {
+      try {
+        if (sessionStorage.getItem('ri_admin_unlocked') === 'true') {
+          var v = parseInt(sessionStorage.getItem('ri_vig_ver'), 10);
+          if (VIG_ANIOS.indexOf(v) >= 0) VIG_VER = v;
+        }
+      } catch (e) {}
+    }
+    vigPintarUI();
+  });
+  return vigCfgPromesa;
+}
+
+function vigWrap(raw) {
+  return new Proxy(raw, {
+    get: function(t, k) {
+      if (k === 'from') return function(tabla) { return vigConstructor(raw, tabla); };
+      var v = t[k];
+      return (typeof v === 'function') ? v.bind(t) : v;
+    }
+  });
+}
+function vigConstructor(raw, tabla) {
+  var filtra = !!VIG_TABLAS[tabla], bloquea = filtra || !!VIG_SOLO_BLOQUEA[tabla], esEst = tabla === 'estudiantes';
+  if (!bloquea && !esEst) return raw.from(tabla);
+  var llamadas = [], ejec = null;
+  function correr() { return ejec || (ejec = vigEjecutar(raw, tabla, llamadas, filtra, bloquea, esEst)); }
+  var p = new Proxy({}, {
+    get: function(_, k) {
+      if (k === 'then') return function(ok, fail) { return correr().then(ok, fail); };
+      if (k === 'catch') return function(f) { return correr().catch(f); };
+      if (k === 'finally') return function(f) { return correr().finally(f); };
+      return function() { llamadas.push([k, Array.prototype.slice.call(arguments)]); return p; };
+    }
+  });
+  return p;
+}
+function vigEjecutar(raw, tabla, llamadas, filtra, bloquea, esEst) {
+  return vigCargarConfig(raw).then(function() {
+    var activo = VIG_ACTIVA !== null && VIG_VER !== null;
+    var op = null;
+    for (var i = 0; i < llamadas.length; i++) { var n = llamadas[i][0]; if (n === 'select' || VIG_ESCRIBE[n]) { op = n; break; } }
+    if (activo && bloquea && VIG_ESCRIBE[op] && VIG_VER !== VIG_ACTIVA) {
+      if (typeof toast === 'function') toast('Estás viendo ' + VIG_VER + ' (solo consulta). Vuelve al año ' + VIG_ACTIVA + ' para registrar.', 'red');
+      return { data: null, error: { message: 'Estás viendo ' + VIG_VER + ' (solo consulta)', code: 'VIGENCIA_SOLO_LECTURA' } };
+    }
+    var q = raw.from(tabla), visto = false;
+    llamadas.forEach(function(c) {
+      q = q[c[0]].apply(q, c[1]);
+      if (!visto && (c[0] === 'select' || VIG_ESCRIBE[c[0]])) {
+        visto = true;
+        if (c[0] === 'select' && activo && filtra) q = q.eq('vigencia', VIG_VER);
+      }
+    });
+    return Promise.resolve(q).then(function(res) {
+      if (esEst && activo && op === 'select') return vigSuperponer(raw, res);
+      return res;
+    });
+  });
+}
+// Superpone el grado y la jornada del año que se esta viendo, y oculta a quien no estaba en ese año
+function vigSuperponer(raw, res) {
+  if (!res || res.error || !Array.isArray(res.data)) return res;
+  var k = VIG_VER;
+  if (!vigOverlayCache[k]) {
+    vigOverlayCache[k] = (function pag(desde, acum) {
+      return raw.from('estudiante_vigencia').select('estudiante_id,grado,jornada,estado_final').eq('vigencia', k).order('estudiante_id').range(desde, desde + 999).then(function(r) {
+        if (!r || r.error) return null;
+        var lista = acum.concat(r.data || []);
+        return (r.data || []).length === 1000 ? pag(desde + 1000, lista) : lista;
+      });
+    })(0, []).then(function(lista) {
+      if (!lista || !lista.length) return null;
+      var m = {}; lista.forEach(function(x) { m[x.estudiante_id] = x; }); return m;
+    });
+  }
+  return vigOverlayCache[k].then(function(m) {
+    if (!m) return res;
+    var out = [];
+    res.data.forEach(function(s) {
+      var v = m[s.id]; if (!v) return;
+      var o = {}; for (var key in s) o[key] = s[key];
+      o.grado = v.grado; o.jornada = v.jornada; o.estado_final = v.estado_final || null;
+      out.push(o);
+    });
+    var r2 = {}; for (var kk in res) r2[kk] = res[kk]; r2.data = out; return r2;
+  });
+}
+
+function vigPintarUI() {
+  var sel = document.getElementById('vig-sel'), box = document.getElementById('vig-box');
+  if (sel && VIG_ANIOS.length) {
+    sel.innerHTML = VIG_ANIOS.map(function(y) { return '<option value="' + y + '"' + (y === VIG_VER ? ' selected' : '') + '>' + y + (y === VIG_ACTIVA ? ' (actual)' : '') + '</option>'; }).join('');
+  }
+  if (box) box.style.display = VIG_ANIOS.length > 1 ? 'block' : 'none';
+  var pasado = VIG_ACTIVA !== null && VIG_VER !== VIG_ACTIVA;
+  document.body.classList.toggle('vig-pasado', pasado);
+  var t = document.getElementById('vig-banner-txt');
+  if (t) t.textContent = pasado ? '📚 Estás viendo el año ' + VIG_VER + ' (solo consulta). Nada de lo que veas aquí se puede modificar.' : '';
+  vigPintarConfig();
+}
+function vigCambiar(v) {
+  try { sessionStorage.setItem('ri_vig_ver', String(v)); } catch (e) {}
+  location.reload();
+}
+
+// ---------- Pagina Config: exportar y abrir el siguiente año ----------
+function vigPintarConfig() {
+  var c = document.getElementById('vig-config-card'); if (!c) return;
+  if (VIG_ACTIVA === null) { c.style.display = 'none'; return; }
+  c.style.display = '';
+  document.getElementById('vig-datos').innerHTML =
+    '<div class="vig-dato">Año activo<b>' + VIG_ACTIVA + '</b></div><div class="vig-dato">Año que estás viendo<b>' + VIG_VER + '</b></div>' +
+    '<div class="vig-dato">Años guardados<b>' + VIG_ANIOS.length + '</b></div>';
+  var b = document.getElementById('vig-abrir-btn');
+  if (b) { b.textContent = 'Cerrar ' + VIG_ACTIVA + ' y abrir ' + (VIG_ACTIVA + 1); b.disabled = VIG_VER !== VIG_ACTIVA; }
+}
+function vigPaginar(armar) {   // trae todas las filas de una consulta, de 1000 en 1000
+  return (function pag(desde, acum) {
+    return armar().range(desde, desde + 999).then(function(r) {
+      if (!r || r.error) throw (r && r.error) || new Error('Consulta fallida');
+      var lista = acum.concat(r.data || []);
+      return (r.data || []).length === 1000 ? pag(desde + 1000, lista) : lista;
+    });
+  })(0, []);
+}
+function vigExportarExcel() {
+  var msg = document.getElementById('vig-msg'); msg.style.color = ''; msg.textContent = '';
+  if (typeof XLSX === 'undefined') { msg.textContent = 'No se pudo cargar el generador de Excel. Revisa tu conexión y recarga la página.'; return; }
+  if (VIG_VER === null) { msg.textContent = 'Primero ejecuta el SQL de vigencias en Supabase.'; return; }
+  var anio = VIG_VER;
+  loading(true);
+  var nombres = {};
+  vigPaginar(function() { return sbRaw.from('estudiantes').select('id,nombre').order('id'); }).then(function(es) {
+    es.forEach(function(e) { nombres[e.id] = e.nombre; });
+    var tablas = Object.keys(VIG_TABLAS).concat(['marcas_estudiante']);
+    var wb = XLSX.utils.book_new(), resumen = [['Hoja', 'Filas']];
+    function agregar(nombre, filas) {
+      if (!filas.length) return;
+      var ws = XLSX.utils.json_to_sheet(filas);
+      XLSX.utils.book_append_sheet(wb, ws, nombre.slice(0, 31));
+      resumen.push([nombre, filas.length]);
+    }
+    return vigPaginar(function() { return sbRaw.from('estudiante_vigencia').select('estudiante_id,grado,jornada,estado_final').eq('vigencia', anio).order('estudiante_id'); }).then(function(ev) {
+      agregar('Estudiantes ' + anio, ev.map(function(x) { return { estudiante: nombres[x.estudiante_id] || '', grado: x.grado, jornada: x.jornada, estado_final: x.estado_final }; })
+        .sort(function(a, b) { return String(a.grado).localeCompare(String(b.grado)) || String(a.estudiante).localeCompare(String(b.estudiante)); }));
+      var i = 0;
+      return (function sig() {
+        if (i >= tablas.length) return;
+        var t = tablas[i++];
+        return vigPaginar(function() { return sbRaw.from(t).select('*').eq('vigencia', anio).order('id'); }).then(function(filas) {
+          agregar(t, filas.map(function(f) {
+            var o = {}; if (f.estudiante_id) o.estudiante = nombres[f.estudiante_id] || '';
+            for (var k in f) o[k] = (f[k] !== null && typeof f[k] === 'object') ? JSON.stringify(f[k]) : f[k];
+            return o;
+          }));
+        }).catch(function(e) { console.warn('Exportar ' + t + ':', e && e.message); }).then(sig);
+      })();
+    }).then(function() {
+      var wsR = XLSX.utils.aoa_to_sheet(resumen); XLSX.utils.book_append_sheet(wb, wsR, 'Resumen');
+      wb.SheetNames.unshift(wb.SheetNames.pop());
+      XLSX.writeFile(wb, 'Registro_Integral_' + anio + '.xlsx');
+      msg.style.color = 'var(--green-dark)'; msg.textContent = 'Listo: se descargó Registro_Integral_' + anio + '.xlsx';
+    });
+  }).catch(function(e) { console.error(e); msg.textContent = 'No se pudo exportar. ' + ((e && e.message) || ''); })
+    .finally(function() { loading(false); });
+}
+function vigAbrirNuevo() {
+  var msg = document.getElementById('vig-msg'); msg.style.color = ''; msg.textContent = '';
+  if (VIG_ACTIVA === null || VIG_VER !== VIG_ACTIVA) { msg.textContent = 'Vuelve primero al año activo.'; return; }
+  var viejo = VIG_ACTIVA, nuevo = VIG_ACTIVA + 1;
+  loading(true);
+  Promise.all([
+    vigPaginar(function() { return sbRaw.from('estudiante_vigencia').select('estudiante_id,grado').eq('vigencia', viejo).order('estudiante_id'); }),
+    vigPaginar(function() { return sbRaw.from('estudiante_vigencia').select('estudiante_id').eq('vigencia', nuevo).order('estudiante_id'); })
+  ]).then(function(rr) {
+    loading(false);
+    var enNuevo = {}; rr[1].forEach(function(x) { enNuevo[x.estudiante_id] = 1; });
+    if (!rr[1].length) { msg.textContent = 'Aún no hay estudiantes asignados a ' + nuevo + '. Ejecuta primero el SQL de vigencias.'; return; }
+    var cont = [], egr = [], ret = [];
+    rr[0].forEach(function(x) {
+      if (enNuevo[x.estudiante_id]) cont.push(x.estudiante_id);
+      else if (/^5/.test(String(x.grado))) egr.push(x.estudiante_id); else ret.push(x.estudiante_id);
+    });
+    var texto = 'Vas a cerrar ' + viejo + ' y abrir ' + nuevo + '.\n' +
+      '• ' + rr[1].length + ' estudiantes pasan a ' + nuevo + ' (con el grado que tengan asignado).\n' +
+      '• ' + egr.length + ' de 5° quedan como egresados.\n' +
+      '• ' + ret.length + ' sin grado asignado en ' + nuevo + ' quedan como retirados.\n' +
+      'Lo pendiente de ' + viejo + ' queda cerrado en ' + viejo + '. Todo ' + viejo + ' sigue disponible en modo consulta.\nIngresa la contraseña para continuar.';
+    pedirPasswordConfirm(texto, function() {
+      loading(true);
+      function marcar(ids, estado) {
+        var trozos = []; for (var i = 0; i < ids.length; i += 100) trozos.push(ids.slice(i, i + 100));
+        return trozos.reduce(function(p, t) {
+          return p.then(function() { return sbRaw.from('estudiante_vigencia').update({ estado_final: estado }).eq('vigencia', viejo).in('estudiante_id', t).then(function(r) { if (r.error) throw r.error; }); });
+        }, Promise.resolve());
+      }
+      marcar(cont, 'Continua').then(function() { return marcar(egr, 'Egresado'); }).then(function() { return marcar(ret, 'Retirado'); })
+        .then(function() { return sbRaw.from('app_config').upsert({ clave: 'vigencia_activa', valor: String(nuevo) }, { onConflict: 'clave' }).then(function(r) { if (r.error) throw r.error; }); })
+        .then(function() { try { sessionStorage.setItem('ri_vig_ver', String(nuevo)); } catch (e) {} location.reload(); })
+        .catch(function(e) { loading(false); console.error(e); msg.textContent = 'No se pudo abrir ' + nuevo + '. ' + ((e && e.message) || ''); });
+    });
+  }).catch(function(e) { loading(false); console.error(e); msg.textContent = 'No se pudo revisar la información. ' + ((e && e.message) || ''); });
+}
+
+var sbRaw = (typeof window.supabase !== 'undefined') ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+var sb = sbRaw ? vigWrap(sbRaw) : null;
 
 var sbEstudiantes = [];
 function loadSbEstudiantes() {
@@ -5925,7 +6198,7 @@ function showPage(name) {
   var tabs=["dashboard","pendientes","nuevo","casos","historial","reportes-docentes","anotacion-general","director","docentes","stats","estudiantes","nuevo-registro","asignaturas-perdidas","marcas-estudiantes","permisos-general","solicitudes-jornada","acciones-grupo","mantenimiento","archivos-pdf","config"];
   var idx=tabs.indexOf(name);
   if(idx>=0) document.querySelectorAll(".nav-tab")[idx].classList.add("active");
-  if(name==="config") document.getElementById("cfg-url").value=SCRIPT_URL;
+  if(name==="config"){ document.getElementById("cfg-url").value=SCRIPT_URL; vigPintarConfig(); }
   if(name==="historial") renderHSelect();
   if(name==="reportes-docentes") loadReportesDocentes();
   if(name==="director") renderDirector();
@@ -8318,6 +8591,11 @@ function abrirInformePDF() {
   if (!s) return;
   document.getElementById('inf-modal-est').textContent = s.nombre + ' · ' + s.grado;
   document.getElementById('inf-tipo').value = 'completo';
+  var alc = document.getElementById('inf-alcance'), alcBox = document.getElementById('inf-alcance-box');
+  if (alc && VIG_ACTIVA !== null) {
+    alc.innerHTML = '<option value="vista">Solo el año ' + VIG_VER + '</option><option value="todos">Todos los años (trayectoria completa)</option>';
+    alcBox.style.display = '';
+  } else if (alcBox) { alcBox.style.display = 'none'; }
   document.getElementById('inf-desde').value = '';
   document.getElementById('inf-hasta').value = '';
   document.getElementById('inf-err').textContent = '';
@@ -8335,20 +8613,41 @@ function cerrarInformePDFDirecto() {
 }
 
 // ---------- Recoleccion de datos ----------
-function infRecolectar(s) {
+function infCasoDesdeFila(row, nombre) {
+  return normalizeCase({
+    id: row.id, type: row.tipo, studentName: nombre,
+    grade: row.grado, teacher: row.docente, description: row.descripcion,
+    actions: row.acciones, status: row.status, date: row.fecha || row.created_at,
+    tipologia: row.tipologia, jornada: row.jornada, citacion: row.citacion,
+    fechaCitacion: row.fecha_citacion, asistencia: row.asistencia,
+    asignatura: row.asignatura, acta: row.acta_url
+  });
+}
+function infRecolectar(s, alcance) {
   var estId = resolveEstudianteId(s.nombre, s.grado) || s.id;
+  var todos = alcance === 'todos' && VIG_ACTIVA !== null;
+  var cli = todos ? sbRaw : sb;   // "todos los años": sin filtro de vigencia
   function q(tabla) {
-    return sb.from(tabla).select('*').eq('estudiante_id', estId).then(function(r) { return (r && !r.error && r.data) ? r.data : []; }).catch(function() { return []; });
+    return cli.from(tabla).select('*').eq('estudiante_id', estId).then(function(r) { return (r && !r.error && r.data) ? r.data : []; }).catch(function() { return []; });
   }
-  var casos = cases.filter(function(c) { return c.studentName === s.nombre; });
+  var pCasos = todos
+    ? sbRaw.from('casos').select('*').eq('estudiante_id', estId).then(function(r) { return (r && !r.error && r.data) ? r.data.map(function(row) { return infCasoDesdeFila(row, s.nombre); }) : []; }).catch(function() { return []; })
+    : Promise.resolve(cases.filter(function(c) { return c.studentName === s.nombre; }));
+  var pAcc = todos
+    ? vigPaginar(function() { return sbRaw.from('acciones_grupo').select('*').order('fecha', { ascending: true }).order('id'); }).catch(function() { return []; })
+    : sb.from('acciones_grupo').select('*').order('fecha', { ascending: true }).then(function(x) { return (x && !x.error && x.data) ? x.data : []; }).catch(function() { return []; });
+  var pGrados = todos
+    ? sbRaw.from('estudiante_vigencia').select('vigencia,grado').eq('estudiante_id', estId).then(function(r) { var m = {}; ((r && r.data) || []).forEach(function(x) { m[x.vigencia] = x.grado; }); return m; }).catch(function() { return {}; })
+    : Promise.resolve({});
   return Promise.all([
     q('registros'), q('compromisos'), q('anotaciones'), q('historial_academico'),
     q('informes_asignatura'), q('solicitudes_jornada'), q('llegadas_tarde_estudiantes'), q('archivos_registro'),
-    sb.from('acciones_grupo').select('*').order('fecha', { ascending: true }).then(function(x) { return (x && !x.error && x.data) ? x.data : []; }).catch(function() { return []; })
+    pAcc, pCasos, pGrados
   ]).then(function(r) {
     return {
-      casos: casos, registros: r[0], compromisos: r[1], anotaciones: r[2], historial: r[3],
+      casos: r[9], registros: r[0], compromisos: r[1], anotaciones: r[2], historial: r[3],
       informes: r[4], jornada: r[5], llegadas: r[6], archivos: r[7], acciones: r[8],
+      alcance: todos ? 'todos' : 'vista', gradoAnio: r[10],
       marcas: (typeof marcasDe === 'function') ? marcasDe(s.id) : {}
     };
   });
@@ -8366,7 +8665,8 @@ function generarInformePDF() {
   if (!window.jspdf || !window.jspdf.jsPDF) { err.textContent = 'No se pudo cargar el generador de PDF. Revisa tu conexión y recarga la página.'; return; }
   var btn = document.getElementById('inf-btn');
   btn.disabled = true; btn.textContent = 'Generando...';
-  infRecolectar(s).then(function(d) {
+  var alcSel = document.getElementById('inf-alcance');
+  infRecolectar(s, alcSel && alcSel.offsetParent !== null ? alcSel.value : 'vista').then(function(d) {
     var nombreArchivo = infConstruir(s, d, tipo, desde, hasta);
     toast('Informe generado: ' + nombreArchivo, 'ok');
     cerrarInformePDFDirecto();
@@ -8386,6 +8686,8 @@ function infConstruir(s, d, tipo, desde, hasta) {
   var y = 0;
   var T = infTxt;
   var vacias = [];
+  var todosAnios = d.alcance === 'todos';
+  var aniosTxt = todosAnios ? Object.keys(d.gradoAnio || {}).sort().map(function(y) { return y + ' (' + d.gradoAnio[y] + ')'; }).join(', ') : '';
 
   function enRango(v) {
     var iso = infISO(v);
@@ -8413,7 +8715,7 @@ function infConstruir(s, d, tipo, desde, hasta) {
   var archivos = d.archivos.filter(function(a) { return enRango(a.created_at); }).sort(infAscFecha);
   var ORDEN_PER = { I: 1, II: 2, III: 3 };
   var historial = d.historial.slice().sort(function(a, b) {
-    return (ORDEN_PER[a.periodo] || 9) - (ORDEN_PER[b.periodo] || 9) ||
+    return ((a.vigencia || 0) - (b.vigencia || 0)) || (ORDEN_PER[a.periodo] || 9) - (ORDEN_PER[b.periodo] || 9) ||
       (a.momento === b.momento ? 0 : (a.momento === 'corte' ? -1 : 1)) || String(a.asignatura).localeCompare(String(b.asignatura));
   });
 
@@ -8428,6 +8730,10 @@ function infConstruir(s, d, tipo, desde, hasta) {
   doc.text('Generado el ' + infFechaLarga(), W - M, 23, { align: 'right' });
   if (desde || hasta) {
     doc.text('Periodo del informe: ' + (desde ? infFecha(desde) : 'inicio') + ' a ' + (hasta ? infFecha(hasta) : 'hoy'), W - M, 29.5, { align: 'right' });
+  } else if (todosAnios) {
+    doc.text('Trayectoria: todos los años', W - M, 29.5, { align: 'right' });
+  } else if (VIG_VER !== null) {
+    doc.text('Año escolar ' + VIG_VER, W - M, 29.5, { align: 'right' });
   }
   y = 49;
 
@@ -8444,7 +8750,8 @@ function infConstruir(s, d, tipo, desde, hasta) {
   color(doc.setTextColor, INF_C.navy);
   doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.text(T(s.nombre), M + 6, y + 10);
   color(doc.setTextColor, INF_C.gray);
-  doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.text(T('Grado ' + s.grado + '  ·  Jornada ' + jorn), M + 6, y + 16.5);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.text(T((todosAnios ? 'Último grado ' : 'Grado ') + s.grado + '  ·  Jornada ' + jorn), M + 6, y + 16.5);
+  if (todosAnios && aniosTxt) { doc.setFontSize(8.5); doc.text(T('Años y grados: ' + aniosTxt), M + 6, y + 21); doc.setFontSize(10); }
   // marcas
   var mx = W - M - 4;
   function pill(texto, fill, borde, tcolor) {
@@ -8456,8 +8763,8 @@ function infConstruir(s, d, tipo, desde, hasta) {
     color(doc.setTextColor, tcolor); doc.text(texto, mx + 3.5, y + 9.3);
     mx -= 2.5; doc.setLineWidth(0.2);
   }
-  if (d.marcas && d.marcas.ccd) pill('REPORTADO A CCD', INF_C.red, [153, 27, 27], [255, 255, 255]);
-  if (d.marcas && d.marcas.inclusion) pill('EDUCACIÓN INCLUSIVA', INF_C.yellow, INF_C.yellowDark, INF_C.text);
+  if (d.marcas && d.marcas.ccd) pill('REPORTADO A CCD' + marcaAnioTxt(s.id, 'ccd').replace('·', '-'), INF_C.red, [153, 27, 27], [255, 255, 255]);
+  if (d.marcas && d.marcas.inclusion) pill('EDUCACIÓN INCLUSIVA' + marcaAnioTxt(s.id, 'inclusion').replace('·', '-'), INF_C.yellow, INF_C.yellowDark, INF_C.text);
   // datos de contacto en dos columnas
   function dato(etq, val, x, yy, ancho) {
     doc.setFont('helvetica', 'bold'); doc.setFontSize(7.5); color(doc.setTextColor, INF_C.gray); doc.text(etq.toUpperCase(), x, yy);
@@ -8578,8 +8885,13 @@ function infConstruir(s, d, tipo, desde, hasta) {
     seccion('Anotaciones académicas', casosAcad,
       ['Fecha', 'Docente', 'Asignatura', 'Descripción', 'Acciones tomadas'],
       casosAcad.map(function(c) { return [infFecha(c.date), c.teacher, c.asignatura, c.description, c.actions]; }), [20, 28, 26, 0, 46]);
-    seccion('Asignaturas con dificultad', historial, ['Periodo', 'Momento', 'Asignatura', 'Nota'],
-      historial.map(function(h) { return [h.periodo, h.momento === 'final' ? 'Final' : 'Corte', h.asignatura, h.nota]; }), [22, 26, 0, 20]);
+    if (todosAnios) {
+      seccion('Asignaturas con dificultad', historial, ['Año', 'Periodo', 'Momento', 'Asignatura', 'Nota'],
+        historial.map(function(h) { return [h.vigencia || '', h.periodo, h.momento === 'final' ? 'Final' : 'Corte', h.asignatura, h.nota]; }), [16, 20, 24, 0, 18]);
+    } else {
+      seccion('Asignaturas con dificultad', historial, ['Periodo', 'Momento', 'Asignatura', 'Nota'],
+        historial.map(function(h) { return [h.periodo, h.momento === 'final' ? 'Final' : 'Corte', h.asignatura, h.nota]; }), [22, 26, 0, 20]);
+    }
     seccion('Informes por asignatura', informes, ['Periodo', 'Fecha', 'Motivo', 'Resumen'],
       informes.map(function(i) { return [i.periodo, infFecha(i.fecha), i.motivo, i.resumen]; }), [18, 22, 40, 0]);
     seccion('Compromisos académicos', compAcad, ['Fecha', 'Compromiso', 'Responsable', 'Firmado'],
@@ -8613,12 +8925,19 @@ function infConstruir(s, d, tipo, desde, hasta) {
 
   // ----- Acciones de mejora del grado (todo el anio, por meses; solo informes con parte disciplinaria)
   if (haceDisc) {
-    var anioAg = repHoy().slice(0, 4), gradoS = String(s.grado || '').toUpperCase();
+    var anioAg = todosAnios ? 'todos los años del informe' : String(VIG_VER !== null ? VIG_VER : repHoy().slice(0, 4)), gradoS = String(s.grado || '').toUpperCase();
     var accs = (d.acciones || []).filter(function(a) {
       var f = String(a.fecha).slice(0, 10);
-      return f >= anioAg + '-01-01' && f <= repHoy() && (a.grados || []).some(function(g) { return String(g).toUpperCase() === gradoS; });
+      if (f > repHoy()) return false;
+      if (todosAnios) {
+        var gv = String((d.gradoAnio || {})[a.vigencia] || '').toUpperCase();
+        return !!gv && (a.grados || []).some(function(g) { return String(g).toUpperCase() === gv; });
+      }
+      if (VIG_VER === null && f < anioAg + '-01-01') return false;
+      return (a.grados || []).some(function(g) { return String(g).toUpperCase() === gradoS; });
     }).sort(function(a, b) { return String(a.fecha).localeCompare(String(b.fecha)); });
-    var tituloAg = 'Acciones de mejora implementadas en el grado ' + s.grado + ' para el fortalecimiento de la convivencia y la disciplina';
+    var tituloAg = todosAnios ? 'Acciones de mejora implementadas en los grupos del estudiante para el fortalecimiento de la convivencia y la disciplina'
+      : 'Acciones de mejora implementadas en el grado ' + s.grado + ' para el fortalecimiento de la convivencia y la disciplina';
     doc.setFont('helvetica', 'bold'); doc.setFontSize(12);
     var lineasAg = doc.splitTextToSize(T(tituloAg), W - 2 * M - 8);
     espacio(30 + lineasAg.length * 5);
@@ -8637,13 +8956,13 @@ function infConstruir(s, d, tipo, desde, hasta) {
     } else {
       var MESES_AG = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
       var porMes = {}, ordenMes = [];
-      accs.forEach(function(a) { var k = String(a.fecha).slice(5, 7); if (!porMes[k]) { porMes[k] = []; ordenMes.push(k); } porMes[k].push(a); });
+      accs.forEach(function(a) { var k = todosAnios ? String(a.fecha).slice(0, 7) : String(a.fecha).slice(5, 7); if (!porMes[k]) { porMes[k] = []; ordenMes.push(k); } porMes[k].push(a); });
       ordenMes.forEach(function(k) {
         espacio(34);
         color(doc.setFillColor, INF_C.light); color(doc.setDrawColor, INF_C.line);
         doc.roundedRect(M, y, W - 2 * M, 6.5, 1.2, 1.2, 'FD');
         doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); color(doc.setTextColor, INF_C.navy);
-        doc.text(T(MESES_AG[+k - 1].toUpperCase()), M + 3, y + 4.5);
+        doc.text(T(todosAnios ? MESES_AG[+k.slice(5, 7) - 1].toUpperCase() + ' ' + k.slice(0, 4) : MESES_AG[+k - 1].toUpperCase()), M + 3, y + 4.5);
         doc.setFont('helvetica', 'normal'); doc.setFontSize(8); color(doc.setTextColor, INF_C.gray);
         doc.text(porMes[k].length + (porMes[k].length === 1 ? ' acción' : ' acciones'), W - M - 3, y + 4.5, { align: 'right' });
         y += 8;
@@ -8689,7 +9008,7 @@ function infConstruir(s, d, tipo, desde, hasta) {
     doc.text('Página ' + i + ' de ' + n, W - M, H - 9, { align: 'right' });
   }
 
-  var sufijo = { completo: 'Integral', disciplinario: 'Disciplinario', academico: 'Academico' }[tipo];
+  var sufijo = { completo: 'Integral', disciplinario: 'Disciplinario', academico: 'Academico' }[tipo] + (todosAnios ? '_TodosLosAnios' : (VIG_VER !== null ? '_' + VIG_VER : ''));
   var hoy = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Bogota' });
   var nombre = 'Informe_' + sufijo + '_' + T(s.nombre).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '') +
     '_' + String(s.grado).replace(/[^A-Za-z0-9]/g, '') + '_' + hoy + '.pdf';
@@ -10647,7 +10966,8 @@ function guardarSeguimiento(docenteId, periodo) {
     var vf = document.getElementById('seg-DEFINITIVA-valorfinal').value;
     payload.valor_final = vf === '' ? null : Number(vf);
   }
-  sb.from('seguimientos_docente').upsert(payload, { onConflict: 'docente_id,periodo' }).then(function(res) {
+  if (VIG_ACTIVA !== null) payload.vigencia = VIG_ACTIVA;
+  sb.from('seguimientos_docente').upsert(payload, { onConflict: VIG_ACTIVA !== null ? 'docente_id,periodo,vigencia' : 'docente_id,periodo' }).then(function(res) {
     if (res.error) { toast('Error al guardar', 'red'); console.error(res.error); return; }
     toast('Seguimiento guardado', 'ok');
     if (fichaDocenteActual && fichaDocenteActual.id === docenteId) loadFichaSeguimientos(fichaDocenteActual);
@@ -11449,16 +11769,19 @@ function selNRMomento(m) {
 // MARCAS DE ESTUDIANTES: 'inclusion' (amarillo) y 'ccd' (rojo)
 // ============================================================
 var marcasMap = {};   // estudiante_id -> {inclusion:true, ccd:true}
+var marcasAnio = {};  // 'estudiante_id|tipo' -> año en que se puso la marca
+function marcaAnioTxt(estId, tipo) { var a = marcasAnio[estId + '|' + tipo]; return a ? ' · ' + a : ''; }
 var MARCA_ETIQUETAS = { inclusion: '♿ Educación inclusiva', ccd: '⚠ Reportado a CCD' };
 function loadMarcasEstudiantes() {
   // En el acceso de docentes no se cargan: es informacion sensible.
   if (document.body.classList.contains('docente-mode')) return;
-  sb.from('marcas_estudiante').select('estudiante_id,tipo').then(function(res) {
+  sb.from('marcas_estudiante').select('*').then(function(res) {
     if (res.error) { console.warn('marcas_estudiante:', res.error.message); return; }
-    marcasMap = {};
+    marcasMap = {}; marcasAnio = {};
     (res.data || []).forEach(function(m) {
       if (!marcasMap[m.estudiante_id]) marcasMap[m.estudiante_id] = {};
       marcasMap[m.estudiante_id][m.tipo] = true;
+      if (m.vigencia) marcasAnio[m.estudiante_id + '|' + m.tipo] = m.vigencia;
     });
     renderCases(); renderEstudiantes();
   }).catch(function(err) { console.warn(err); });
@@ -11467,8 +11790,8 @@ function marcasDe(estId) { return marcasMap[estId] || {}; }
 function marcaBadgesHTML(estId, grande) {
   var m = marcasDe(estId); var h = '';
   var cls = grande ? ' marca-lg' : '';
-  if (m.inclusion) h += '<span class="marca marca-inc' + cls + '">♿ EDUCACIÓN INCLUSIVA</span>';
-  if (m.ccd) h += '<span class="marca marca-ccd' + cls + '">⚠ REPORTADO A CCD</span>';
+  if (m.inclusion) h += '<span class="marca marca-inc' + cls + '">♿ EDUCACIÓN INCLUSIVA' + marcaAnioTxt(estId, 'inclusion') + '</span>';
+  if (m.ccd) h += '<span class="marca marca-ccd' + cls + '">⚠ REPORTADO A CCD' + marcaAnioTxt(estId, 'ccd') + '</span>';
   return h ? '<div class="marcas-wrap admin-only">' + h + '</div>' : '';
 }
 function marcaBadgesPorNombre(nombre, grado) {
@@ -11504,6 +11827,7 @@ function ponerMarca(estId, tipo, cb) {
     }
     if (!marcasMap[estId]) marcasMap[estId] = {};
     marcasMap[estId][tipo] = true;
+    if (VIG_ACTIVA !== null) marcasAnio[estId + '|' + tipo] = VIG_ACTIVA;
     refrescarMarcasUI();
     toast('Marca agregada: ' + MARCA_ETIQUETAS[tipo], 'ok');
     if (cb) cb();
