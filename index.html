@@ -302,6 +302,41 @@ body.docente-mode .admin-only{display:none !important;}
 .caso-chip{display:inline-flex;align-items:center;gap:6px;background:#EEF2FF;border:1px solid #C7D2FE;color:var(--navy);border-radius:999px;padding:5px 6px 5px 12px;font-size:0.82rem;font-weight:600}
 .caso-chip small{font-weight:500;color:var(--gray)}
 .caso-chip button{border:0;background:#C7D2FE;color:var(--navy);width:20px;height:20px;border-radius:50%;cursor:pointer;font-size:0.8rem;line-height:1;padding:0}
+/* ===== Mantenimiento de la sede ===== */
+.ma-resumen{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.ma-res-chip{background:#fff;border-radius:12px;padding:10px 16px;box-shadow:var(--shadow);font-size:0.8rem;color:var(--gray);font-weight:600}
+.ma-res-chip b{display:block;font-size:1.5rem;color:var(--navy);line-height:1.1}
+.ma-res-chip.rojo b{color:#B91C1C}.ma-res-chip.ambar b{color:var(--amber-dark)}
+.ma-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;margin-top:14px}
+.ma-card{background:#fff;border-radius:14px;padding:14px 16px;box-shadow:var(--shadow);border-top:4px solid var(--gray-light)}
+.ma-card.ok{border-top-color:var(--green)}.ma-card.prox{border-top-color:var(--amber)}.ma-card.venc{border-top-color:var(--red)}
+.ma-card-h{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.ma-card-t{font-weight:700;color:var(--navy);font-size:0.98rem}
+.ma-card-l{font-size:0.82rem;color:var(--text);margin-top:8px;line-height:1.5}
+.ma-card-l span{color:var(--gray)}
+.ma-meta{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:0.8rem;color:var(--gray);flex-wrap:wrap}
+.ma-meta input{width:70px;padding:6px 8px;font-size:0.85rem;border-radius:8px}
+.ma-meta button{background:var(--blue);color:#fff;border:none;border-radius:8px;padding:6px 10px;font-size:0.76rem;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif}
+.ma-card-acc{margin-top:10px}
+.ma-card-acc button{background:none;border:1px dashed var(--blue);color:var(--blue);border-radius:8px;padding:5px 10px;font-size:0.76rem;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif}
+.ma-sec{margin-top:22px}.ma-sec-h{font-weight:700;color:var(--navy);font-size:1.05rem;border-bottom:2px solid var(--amber);padding-bottom:4px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.ma-sec-h span{font-size:0.78rem;font-weight:600;color:var(--gray)}
+.ma-sec-h select{width:auto;padding:5px 10px;font-size:0.82rem}
+.ma-tabla-wrap{overflow-x:auto;background:#fff;border-radius:12px;box-shadow:var(--shadow)}
+table.ma-tabla{border-collapse:collapse;width:100%;font-size:0.8rem;min-width:640px}
+.ma-tabla th{background:var(--gray-bg);color:var(--navy);font-weight:700;padding:8px 6px;text-align:center;font-size:0.74rem}
+.ma-tabla th:first-child,.ma-tabla td:first-child{text-align:left;padding-left:12px;min-width:150px;font-weight:700;color:var(--navy)}
+.ma-tabla td{padding:7px 4px;text-align:center;border-top:1px solid var(--gray-light)}
+.ma-c{display:inline-block;min-width:24px;padding:2px 6px;border-radius:7px;font-weight:700;font-size:0.76rem}
+.ma-c.h{background:#DCFCE7;color:#166534}.ma-c.p{background:#FFF3CD;color:#856404}
+.ma-c.v{background:#FEE2E2;color:#991B1B}
+.ma-vacio{color:#CBD5E1}
+.ma-row{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;background:#fff;border-radius:12px;padding:12px 14px;box-shadow:var(--shadow);margin-bottom:8px;flex-wrap:wrap}
+.ma-row.venc{border-left:4px solid var(--red)}.ma-row.pend{border-left:4px solid var(--amber)}
+.ma-row-main{flex:1;min-width:240px}.ma-row-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:0.85rem}
+.ma-row-d{font-size:0.86rem;color:var(--text);white-space:pre-wrap;margin-top:6px}
+.ma-row-i{font-size:0.78rem;color:var(--gray);margin-top:4px}
+.ma-row-acc{display:flex;gap:6px;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -345,6 +380,7 @@ body.docente-mode .admin-only{display:none !important;}
     <button class="nav-tab" onclick="showPage('permisos-general')">🗂️ Permisos en general</button>
     <button class="nav-tab" onclick="showPage('solicitudes-jornada')">🔄 Solicitudes jornada</button>
     <button class="nav-tab admin-only" onclick="showPage('acciones-grupo')">🛡️ Acciones del grupo</button>
+    <button class="nav-tab admin-only" onclick="showPage('mantenimiento')">🔧 Mantenimiento</button>
     <button class="nav-tab" onclick="showPage('archivos-pdf')">📎 Archivos PDF</button>
     <div class="side-group-label">Sistema</div>
     <button class="nav-tab no-print" onclick="showPage('config')">⚙️ Config</button>
@@ -1791,6 +1827,52 @@ body.docente-mode .admin-only{display:none !important;}
     <span></span>
   </div>
   <div id="ag-lista"><div class="empty"><p>Cargando...</p></div></div>
+</div>
+
+<div class="page" id="page-mantenimiento">
+  <div class="serif" style="font-size:1.45rem;color:var(--navy);font-weight:700">Mantenimiento de la sede</div>
+  <div style="font-size:0.85rem;color:var(--gray)">Registro de guadaña, aires, fumigaciones, botiquines y arreglos locativos: qué se hizo, cada cuánto se hace y qué falta por hacer.</div>
+
+  <div class="ma-resumen" id="ma-resumen"></div>
+  <div class="ma-cards" id="ma-cards"></div>
+
+  <div class="card form-section" id="ma-form-card" style="margin-top:20px">
+    <div class="serif" id="ma-form-titulo" style="font-size:1.05rem;color:var(--navy);font-weight:700">Registrar mantenimiento</div>
+    <div class="field"><label class="lbl">Actividad</label><select id="ma-tipo" onchange="maOtro()"><option value="">Seleccionar...</option></select>
+      <input type="text" id="ma-tipo-otro" placeholder="¿Cuál actividad?" style="display:none;margin-top:8px"></div>
+    <div class="field"><label class="lbl">Estado</label><select id="ma-estado" onchange="maOtro()"><option>Realizado</option><option>Pendiente</option></select></div>
+    <div class="field"><label class="lbl" id="ma-fecha-lbl">Fecha en que se realizó</label><input type="date" id="ma-fecha"></div>
+    <div class="field"><label class="lbl">Lugar o área</label><select id="ma-area" onchange="maOtro()"><option value="">Seleccionar...</option></select>
+      <input type="text" id="ma-area-otro" placeholder="¿Cuál lugar?" style="display:none;margin-top:8px"></div>
+    <div class="field"><label class="lbl">Quién lo realizó o lo realizará</label><select id="ma-ejec" onchange="maOtro()"><option value="">Seleccionar...</option></select>
+      <input type="text" id="ma-ejec-otro" placeholder="¿Quién?" style="display:none;margin-top:8px"></div>
+    <div class="field"><label class="lbl">Nombre de la empresa o persona (opcional)</label><input type="text" id="ma-nombre" placeholder="Ej: nombre del proveedor"></div>
+    <div class="field"><label class="lbl">Costo en pesos (opcional)</label><input type="number" id="ma-costo" min="0" step="1000" inputmode="numeric" placeholder="0"></div>
+    <div class="field"><label class="lbl">Descripción</label><textarea id="ma-desc" placeholder="Qué se hizo o qué hace falta hacer..."></textarea></div>
+    <div class="ferr" id="ma-err"></div>
+    <div class="btn-row"><button class="btn btn-primary" id="ma-btn" onclick="guardarMantenimiento()">Guardar</button>
+      <button class="btn btn-ghost" id="ma-cancelar" onclick="maLimpiar()" style="display:none">Cancelar edición</button></div>
+  </div>
+
+  <div class="ma-sec" id="ma-sec-pend">
+    <div class="ma-sec-h">Lo que falta por hacer<span id="ma-pend-n"></span></div>
+    <div id="ma-pend"></div>
+  </div>
+
+  <div class="ma-sec">
+    <div class="ma-sec-h">Calendario del año <select id="ma-anio" onchange="renderMantenimiento()"></select></div>
+    <div class="ma-tabla-wrap" id="ma-grid"></div>
+  </div>
+
+  <div class="ma-sec">
+    <div class="ma-sec-h">Historial de lo realizado<span id="ma-hist-n"></span></div>
+    <div class="pend-filtros">
+      <select id="ma-f-tipo" onchange="renderMantenimiento()"><option value="">Todas las actividades</option></select>
+      <select id="ma-f-anio" onchange="renderMantenimiento()"><option value="">Todos los años</option></select>
+      <span></span>
+    </div>
+    <div id="ma-hist"><div class="empty"><p>Cargando...</p></div></div>
+  </div>
 </div>
 
 <div class="page" id="page-archivos-pdf">
@@ -5840,7 +5922,7 @@ function showPage(name) {
   document.querySelectorAll(".page").forEach(function(p){p.classList.remove("visible");});
   document.querySelectorAll(".nav-tab").forEach(function(t){t.classList.remove("active");});
   document.getElementById("page-"+name).classList.add("visible");
-  var tabs=["dashboard","pendientes","nuevo","casos","historial","reportes-docentes","anotacion-general","director","docentes","stats","estudiantes","nuevo-registro","asignaturas-perdidas","marcas-estudiantes","permisos-general","solicitudes-jornada","acciones-grupo","archivos-pdf","config"];
+  var tabs=["dashboard","pendientes","nuevo","casos","historial","reportes-docentes","anotacion-general","director","docentes","stats","estudiantes","nuevo-registro","asignaturas-perdidas","marcas-estudiantes","permisos-general","solicitudes-jornada","acciones-grupo","mantenimiento","archivos-pdf","config"];
   var idx=tabs.indexOf(name);
   if(idx>=0) document.querySelectorAll(".nav-tab")[idx].classList.add("active");
   if(name==="config") document.getElementById("cfg-url").value=SCRIPT_URL;
@@ -5858,6 +5940,7 @@ function showPage(name) {
   if(name==="solicitudes-jornada") loadSolicitudesJornadaPage();
   if(name==="archivos-pdf") initArchivosPdf();
   if(name==="acciones-grupo") initAccionesGrupo();
+  if(name==="mantenimiento") initMantenimiento();
   if(name==="nuevo") iniciarFechaCaso();
   if(name==="pendientes"){ pendOcultarAviso(); pendPoblarFiltros(); renderPendientes(); cargarPendientes(); }
   window.scrollTo(0,0);
@@ -9025,6 +9108,345 @@ function pendModalGuardar() {
       return res;
     }), 'Nueva fecha de la citación guardada');
   }
+}
+
+// ===== MANTENIMIENTO DE LA SEDE =====
+var MA_TIPOS = ['Guadaña', 'Mantenimiento de aires', 'Fumigación', 'Recarga de botiquines', 'Arreglos locativos', 'Otro'];
+var MA_META = { 'Guadaña': 30, 'Mantenimiento de aires': 180, 'Fumigación': 90, 'Recarga de botiquines': 180 };
+var MA_AREAS = ['Toda la sede', 'Salones', 'Oficinas', 'Baños', 'Patio y cancha', 'Zonas verdes', 'Otra'];
+var MA_EJEC = ['Personal de la sede', 'Contratista o proveedor', 'Caja de Compensación (ComfaCasanare)', 'Otro'];
+var maRows = [], maCfg = {}, maEditId = null, maCfgOk = true;
+
+function maErr(e) {
+  var m = (e && (e.message || e.details)) ? String(e.message || e.details) : '';
+  if (/mantenimiento/.test(m)) return 'Falta ejecutar el SQL mantenimientos.sql en Supabase.';
+  return m ? m.slice(0, 140) : '';
+}
+function maTipoLabel(r) { return r.tipo === 'Otro' ? (r.tipo_otro || 'Otro') : (r.tipo || ''); }
+function maAreaLabel(r) { return r.area === 'Otra' ? (r.area_otro || 'Otra') : (r.area || ''); }
+function maEjecLabel(r) { return r.ejecutor === 'Otro' ? (r.ejecutor_otro || 'Otro') : (r.ejecutor || ''); }
+function maPesos(n) { return '$' + Number(n || 0).toLocaleString('es-CO'); }
+function maDias(a, b) { // dias de a a b (YYYY-MM-DD)
+  var pa = String(a).slice(0, 10).split('-'), pb = String(b).slice(0, 10).split('-');
+  return Math.round((Date.UTC(+pb[0], +pb[1] - 1, +pb[2]) - Date.UTC(+pa[0], +pa[1] - 1, +pa[2])) / 86400000);
+}
+function maSumar(iso, n) {
+  var p = String(iso).slice(0, 10).split('-');
+  var d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + n));
+  return d.toISOString().slice(0, 10);
+}
+function maMeta(tipo) {
+  if (Object.prototype.hasOwnProperty.call(maCfg, tipo)) return maCfg[tipo];
+  return MA_META[tipo] || null;
+}
+function maFrecTxt(d) {
+  if (!d) return '';
+  var n = Math.round(d), t = '';
+  if (n >= 6 && n <= 9) t = 'semanal'; else if (n >= 12 && n <= 17) t = 'quincenal';
+  else if (n >= 26 && n <= 35) t = 'mensual'; else if (n >= 55 && n <= 66) t = 'bimestral';
+  else if (n >= 84 && n <= 98) t = 'trimestral'; else if (n >= 165 && n <= 200) t = 'semestral';
+  else if (n >= 340 && n <= 390) t = 'anual';
+  return 'cada ' + n + ' días' + (t ? ' (' + t + ')' : '');
+}
+
+function initMantenimiento() {
+  var st = document.getElementById('ma-tipo');
+  if (st && st.options.length <= 1) {
+    st.innerHTML = '<option value="">Seleccionar...</option>' + MA_TIPOS.map(function(t) { return '<option>' + escInf(t) + '</option>'; }).join('');
+    document.getElementById('ma-area').innerHTML = '<option value="">Seleccionar...</option>' + MA_AREAS.map(function(t) { return '<option>' + escInf(t) + '</option>'; }).join('');
+    document.getElementById('ma-ejec').innerHTML = '<option value="">Seleccionar...</option>' + MA_EJEC.map(function(t) { return '<option>' + escInf(t) + '</option>'; }).join('');
+    document.getElementById('ma-f-tipo').innerHTML = '<option value="">Todas las actividades</option>' + MA_TIPOS.map(function(t) { return '<option>' + escInf(t) + '</option>'; }).join('');
+  }
+  var f = document.getElementById('ma-fecha');
+  if (f && !f.value) f.value = repHoy();
+  maOtro();
+  return cargarMantenimiento();
+}
+
+function maOtro() {
+  document.getElementById('ma-tipo-otro').style.display = document.getElementById('ma-tipo').value === 'Otro' ? 'block' : 'none';
+  document.getElementById('ma-area-otro').style.display = document.getElementById('ma-area').value === 'Otra' ? 'block' : 'none';
+  document.getElementById('ma-ejec-otro').style.display = document.getElementById('ma-ejec').value === 'Otro' ? 'block' : 'none';
+  var pend = document.getElementById('ma-estado').value === 'Pendiente';
+  document.getElementById('ma-fecha-lbl').textContent = pend ? 'Fecha programada o fecha límite (opcional)' : 'Fecha en que se realizó';
+  var f = document.getElementById('ma-fecha');
+  f.max = pend ? '' : repHoy();
+}
+
+function cargarMantenimiento() {
+  return Promise.all([
+    sb.from('mantenimientos').select('*').order('fecha', { ascending: false }),
+    sb.from('mantenimiento_config').select('*')
+  ]).then(function(rr) {
+    if (rr[0].error) throw rr[0].error;
+    maRows = rr[0].data || [];
+    maCfg = {};
+    maCfgOk = !(rr[1] && rr[1].error);
+    if (rr[1] && !rr[1].error && rr[1].data) rr[1].data.forEach(function(c) { maCfg[c.tipo] = c.cada_dias; });
+    renderMantenimiento();
+  }).catch(function(e) {
+    console.error(e);
+    document.getElementById('ma-hist').innerHTML = '<div class="empty"><p>No se pudieron cargar los mantenimientos. ' + escInf(maErr(e)) + '</p></div>';
+  });
+}
+
+function maBuscar(id) { for (var i = 0; i < maRows.length; i++) if (String(maRows[i].id) === String(id)) return maRows[i]; return null; }
+
+// Estado de una actividad segun su ultima fecha realizada y su meta de periodicidad
+function maEstadoTipo(tipo) {
+  var hoy = repHoy();
+  var hechos = maRows.filter(function(r) { return r.tipo === tipo && r.estado !== 'Pendiente' && r.fecha; })
+    .map(function(r) { return String(r.fecha).slice(0, 10); }).sort();
+  var pend = maRows.filter(function(r) { return r.tipo === tipo && r.estado === 'Pendiente'; });
+  var o = { tipo: tipo, n: hechos.length, pend: pend.length, ultima: hechos.length ? hechos[hechos.length - 1] : null, meta: maMeta(tipo), prom: null, prox: null, nivel: 'sin', texto: '' };
+  if (hechos.length >= 2) {
+    var s = 0;
+    for (var i = 1; i < hechos.length; i++) s += maDias(hechos[i - 1], hechos[i]);
+    o.prom = s / (hechos.length - 1);
+  }
+  if (!o.ultima) { o.nivel = 'sin'; o.texto = 'Sin registros'; return o; }
+  if (!o.meta) { o.nivel = 'nometa'; o.texto = 'Sin periodicidad fijada'; return o; }
+  o.prox = maSumar(o.ultima, o.meta);
+  var d = maDias(hoy, o.prox);
+  if (d < 0) { o.nivel = 'venc'; o.texto = 'Vencido hace ' + (-d) + (d === -1 ? ' día' : ' días'); }
+  else if (d <= 15) { o.nivel = 'prox'; o.texto = d === 0 ? 'Toca hoy' : 'Toca en ' + d + (d === 1 ? ' día' : ' días'); }
+  else { o.nivel = 'ok'; o.texto = 'Al día · toca en ' + d + ' días'; }
+  return o;
+}
+
+function renderMantenimiento() {
+  var hoy = repHoy(), anioAct = hoy.slice(0, 4);
+  // Anios disponibles
+  var anios = {}; anios[anioAct] = 1;
+  maRows.forEach(function(r) { if (r.fecha) anios[String(r.fecha).slice(0, 4)] = 1; });
+  var lista = Object.keys(anios).sort().reverse();
+  var sa = document.getElementById('ma-anio'), va = sa.value || anioAct;
+  sa.innerHTML = lista.map(function(a) { return '<option>' + a + '</option>'; }).join(''); sa.value = lista.indexOf(va) >= 0 ? va : anioAct;
+  var fa = document.getElementById('ma-f-anio'), vf = fa.value;
+  fa.innerHTML = '<option value="">Todos los años</option>' + lista.map(function(a) { return '<option>' + a + '</option>'; }).join(''); fa.value = vf;
+
+  // Tarjetas por actividad
+  var est = MA_TIPOS.map(maEstadoTipo);
+  var venc = est.filter(function(e) { return e.nivel === 'venc'; }).length;
+  var prox = est.filter(function(e) { return e.nivel === 'prox'; }).length;
+  var pendRows = maRows.filter(function(r) { return r.estado === 'Pendiente'; });
+  var hechosAnio = maRows.filter(function(r) { return r.estado !== 'Pendiente' && String(r.fecha || '').slice(0, 4) === sa.value; });
+  var costoAnio = 0; hechosAnio.forEach(function(r) { costoAnio += Number(r.costo || 0); });
+  document.getElementById('ma-resumen').innerHTML =
+    '<div class="ma-res-chip' + (venc ? ' rojo' : '') + '"><b>' + venc + '</b>Actividades vencidas</div>' +
+    '<div class="ma-res-chip' + (prox ? ' ambar' : '') + '"><b>' + prox + '</b>Próximas (15 días)</div>' +
+    '<div class="ma-res-chip' + (pendRows.length ? ' ambar' : '') + '"><b>' + pendRows.length + '</b>Pendientes por hacer</div>' +
+    '<div class="ma-res-chip"><b>' + hechosAnio.length + '</b>Realizados en ' + escInf(sa.value) + '</div>' +
+    (costoAnio ? '<div class="ma-res-chip"><b>' + maPesos(costoAnio) + '</b>Invertido en ' + escInf(sa.value) + '</div>' : '');
+
+  document.getElementById('ma-cards').innerHTML = est.map(function(e) {
+    var otro = e.tipo === 'Otro';
+    var cls = e.nivel === 'venc' ? 'venc' : e.nivel === 'prox' ? 'prox' : e.nivel === 'ok' ? 'ok' : '';
+    var tag = e.nivel === 'venc' ? 'tag-red' : e.nivel === 'prox' ? 'tag-amber' : e.nivel === 'ok' ? 'tag-green' : 'tag-gray';
+    var h = '<div class="ma-card ' + cls + '"><div class="ma-card-h"><div class="ma-card-t">' + escInf(otro ? 'Otras actividades' : e.tipo) + '</div><span class="tag ' + tag + '">' + escInf(e.texto) + '</span></div>';
+    h += '<div class="ma-card-l">';
+    h += '<span>Último:</span> ' + (e.ultima ? '<b>' + fmtD(e.ultima) + '</b> (hace ' + Math.max(0, maDias(e.ultima, hoy)) + ' días)' : 'nunca registrado') + '<br>';
+    if (e.prox) h += '<span>Próximo:</span> <b>' + fmtD(e.prox) + '</b><br>';
+    h += '<span>Registros:</span> ' + e.n + (e.n === 1 ? ' vez' : ' veces') + (e.pend ? ' · <b style="color:var(--amber-dark)">' + e.pend + ' pendiente' + (e.pend > 1 ? 's' : '') + '</b>' : '') + '<br>';
+    if (e.prom) h += '<span>Se ha hecho:</span> ' + escInf(maFrecTxt(e.prom)) + '<br>';
+    else if (e.n === 1) h += '<span>Se ha hecho:</span> falta otro registro para calcular la periodicidad<br>';
+    h += '</div>';
+    if (!otro && e.tipo !== 'Arreglos locativos') {
+      h += '<div class="ma-meta">Meta: cada <input type="number" min="1" id="ma-meta-' + MA_TIPOS.indexOf(e.tipo) + '" value="' + (e.meta || '') + '" placeholder="días"> días <button onclick="maGuardarMeta(' + MA_TIPOS.indexOf(e.tipo) + ')">Guardar</button></div>';
+    }
+    h += '<div class="ma-card-acc"><button onclick="maNuevo(\'' + escInf(e.tipo) + '\')">+ Registrar</button></div></div>';
+    return h;
+  }).join('');
+
+  // Pendientes
+  pendRows.sort(function(a, b) { return String(a.fecha || '9999').localeCompare(String(b.fecha || '9999')); });
+  document.getElementById('ma-pend-n').textContent = pendRows.length ? pendRows.length + (pendRows.length === 1 ? ' pendiente' : ' pendientes') : '';
+  document.getElementById('ma-pend').innerHTML = pendRows.length ? pendRows.map(function(r) {
+    var vencida = r.fecha && String(r.fecha).slice(0, 10) < hoy;
+    return maFila(r, vencida ? 'venc' : 'pend', true);
+  }).join('') : '<div class="empty"><p>No hay mantenimientos pendientes.</p></div>';
+
+  // Calendario del anio
+  var tipos = MA_TIPOS.slice(), mes = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+  var g = '<table class="ma-tabla"><thead><tr><th>Actividad</th>' + mes.map(function(m) { return '<th>' + m + '</th>'; }).join('') + '<th>Total</th></tr></thead><tbody>';
+  tipos.forEach(function(t) {
+    var tot = 0, fila = '';
+    for (var m = 1; m <= 12; m++) {
+      var k = sa.value + '-' + (m < 10 ? '0' : '') + m;
+      var h2 = maRows.filter(function(r) { return r.tipo === t && r.estado !== 'Pendiente' && String(r.fecha || '').slice(0, 7) === k; }).length;
+      var p2 = maRows.filter(function(r) { return r.tipo === t && r.estado === 'Pendiente' && String(r.fecha || '').slice(0, 7) === k; }).length;
+      tot += h2;
+      fila += '<td>' + (h2 ? '<span class="ma-c h">' + h2 + '</span>' : '') + (p2 ? '<span class="ma-c p" title="Pendiente">' + p2 + '</span>' : '') + (!h2 && !p2 ? '<span class="ma-vacio">·</span>' : '') + '</td>';
+    }
+    g += '<tr><td>' + escInf(t === 'Otro' ? 'Otras actividades' : t) + '</td>' + fila + '<td><b>' + tot + '</b></td></tr>';
+  });
+  g += '</tbody></table>';
+  document.getElementById('ma-grid').innerHTML = g + '<div style="padding:8px 12px;font-size:0.74rem;color:var(--gray)"><span class="ma-c h">n</span> realizados &nbsp; <span class="ma-c p">n</span> pendientes programados</div>';
+
+  // Historial
+  var ft = document.getElementById('ma-f-tipo').value, fy = document.getElementById('ma-f-anio').value;
+  var hist = maRows.filter(function(r) {
+    if (r.estado === 'Pendiente') return false;
+    if (ft && r.tipo !== ft) return false;
+    if (fy && String(r.fecha || '').slice(0, 4) !== fy) return false;
+    return true;
+  });
+  document.getElementById('ma-hist-n').textContent = hist.length ? hist.length + (hist.length === 1 ? ' registro' : ' registros') : '';
+  var el = document.getElementById('ma-hist');
+  if (!hist.length) { el.innerHTML = '<div class="empty"><p>' + (maRows.length ? 'No hay registros con ese filtro.' : 'Todavía no has registrado mantenimientos.') + '</p></div>'; return; }
+  var meses = {}, orden = [];
+  hist.forEach(function(r) { var k = String(r.fecha).slice(0, 7); if (!meses[k]) { meses[k] = []; orden.push(k); } meses[k].push(r); });
+  var hh = '';
+  orden.forEach(function(k) {
+    hh += '<div class="ag-mes"><div class="ag-mes-h">' + AG_MESES[+k.slice(5, 7) - 1] + ' de ' + k.slice(0, 4) + '<span>' + meses[k].length + (meses[k].length === 1 ? ' registro' : ' registros') + '</span></div>';
+    meses[k].forEach(function(r) { hh += maFila(r, '', false); });
+    hh += '</div>';
+  });
+  el.innerHTML = hh;
+}
+
+function maFila(r, cls, esPend) {
+  var info = [];
+  var a = maAreaLabel(r); if (a) info.push('📍 ' + a);
+  var e = maEjecLabel(r); if (e) info.push('👷 ' + e + (r.ejecutor_nombre ? ' (' + r.ejecutor_nombre + ')' : ''));
+  else if (r.ejecutor_nombre) info.push('👷 ' + r.ejecutor_nombre);
+  if (r.costo) info.push('💲 ' + maPesos(r.costo));
+  var hoy = repHoy();
+  var fechaTxt = r.fecha ? fmtD(r.fecha) : 'Sin fecha';
+  var etiqueta = esPend ? (cls === 'venc' ? '<span class="tag tag-red">Vencido</span>' : '<span class="tag tag-amber">Pendiente</span>') : '';
+  return '<div class="ma-row ' + cls + '"><div class="ma-row-main">' +
+    '<div class="ma-row-top"><b>' + escInf(fechaTxt) + '</b><span class="tag tag-blue">' + escInf(maTipoLabel(r)) + '</span>' + etiqueta + '</div>' +
+    (info.length ? '<div class="ma-row-i">' + info.map(escInf).join(' &nbsp;·&nbsp; ') + '</div>' : '') +
+    (r.descripcion ? '<div class="ma-row-d">' + escInf(r.descripcion) + '</div>' : '') +
+    '</div><div class="ma-row-acc">' +
+    (esPend ? '<button class="btn btn-primary pend-btn" onclick="maMarcarHecho(\'' + r.id + '\')">Marcar realizado</button>' : '<button class="btn btn-ghost pend-btn" onclick="maDuplicar(\'' + r.id + '\')">Duplicar</button>') +
+    '<button class="btn btn-ghost pend-btn" onclick="maEditar(\'' + r.id + '\')">Editar</button>' +
+    '<button class="btn btn-ghost pend-btn" onclick="maEliminar(\'' + r.id + '\')" style="color:#B91C1C">Eliminar</button></div></div>';
+}
+
+function maGuardarMeta(i) {
+  var tipo = MA_TIPOS[i], inp = document.getElementById('ma-meta-' + i);
+  var v = parseInt(inp.value, 10);
+  var dias = (isFinite(v) && v > 0) ? v : null;
+  sb.from('mantenimiento_config').upsert({ tipo: tipo, cada_dias: dias }, { onConflict: 'tipo' }).then(function(res) {
+    if (res.error) throw res.error;
+    maCfg[tipo] = dias;
+    toast(dias ? 'Meta guardada: cada ' + dias + ' días' : 'Meta quitada', 'ok');
+    renderMantenimiento();
+  }).catch(function(e) { console.error(e); toast('No se pudo guardar la meta. ' + maErr(e), 'red'); });
+}
+
+function maLimpiar() {
+  maEditId = null;
+  ['ma-tipo', 'ma-area', 'ma-ejec'].forEach(function(id) { document.getElementById(id).value = ''; });
+  ['ma-tipo-otro', 'ma-area-otro', 'ma-ejec-otro', 'ma-nombre', 'ma-costo', 'ma-desc'].forEach(function(id) { document.getElementById(id).value = ''; });
+  document.getElementById('ma-estado').value = 'Realizado';
+  document.getElementById('ma-fecha').value = repHoy();
+  document.getElementById('ma-err').textContent = '';
+  document.getElementById('ma-form-titulo').textContent = 'Registrar mantenimiento';
+  document.getElementById('ma-btn').textContent = 'Guardar';
+  document.getElementById('ma-cancelar').style.display = 'none';
+  maOtro();
+}
+function maCargarEnForm(r, opts) {
+  opts = opts || {};
+  document.getElementById('ma-tipo').value = r.tipo || '';
+  document.getElementById('ma-tipo-otro').value = r.tipo_otro || '';
+  document.getElementById('ma-estado').value = opts.estado || r.estado || 'Realizado';
+  maOtro();
+  document.getElementById('ma-fecha').value = opts.fecha !== undefined ? opts.fecha : (r.fecha ? String(r.fecha).slice(0, 10) : '');
+  document.getElementById('ma-area').value = r.area || '';
+  document.getElementById('ma-area-otro').value = r.area_otro || '';
+  document.getElementById('ma-ejec').value = r.ejecutor || '';
+  document.getElementById('ma-ejec-otro').value = r.ejecutor_otro || '';
+  document.getElementById('ma-nombre').value = r.ejecutor_nombre || '';
+  document.getElementById('ma-costo').value = r.costo != null ? r.costo : '';
+  document.getElementById('ma-desc').value = r.descripcion || '';
+  document.getElementById('ma-err').textContent = '';
+  maOtro();
+  var top = document.getElementById('ma-form-card');
+  if (top) top.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function maNuevo(tipo) {
+  maLimpiar();
+  document.getElementById('ma-tipo').value = tipo;
+  maOtro();
+  var top = document.getElementById('ma-form-card');
+  if (top) top.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function maEditar(id) {
+  var r = maBuscar(id); if (!r) return;
+  maEditId = id; maCargarEnForm(r);
+  document.getElementById('ma-form-titulo').textContent = 'Editando mantenimiento';
+  document.getElementById('ma-btn').textContent = 'Guardar cambios';
+  document.getElementById('ma-cancelar').style.display = 'inline-block';
+}
+function maDuplicar(id) {
+  var r = maBuscar(id); if (!r) return;
+  maEditId = null; maCargarEnForm(r, { estado: 'Realizado', fecha: repHoy() });
+  document.getElementById('ma-form-titulo').textContent = 'Registrar mantenimiento (copia)';
+  document.getElementById('ma-btn').textContent = 'Guardar';
+  document.getElementById('ma-cancelar').style.display = 'none';
+  toast('Datos copiados: ajusta la fecha y guarda', 'ok');
+}
+function maMarcarHecho(id) {
+  var r = maBuscar(id); if (!r) return;
+  maEditId = id; maCargarEnForm(r, { estado: 'Realizado', fecha: repHoy() });
+  document.getElementById('ma-form-titulo').textContent = 'Marcar como realizado';
+  document.getElementById('ma-btn').textContent = 'Guardar como realizado';
+  document.getElementById('ma-cancelar').style.display = 'inline-block';
+  toast('Confirma la fecha en que se hizo y guarda', 'ok');
+}
+
+function guardarMantenimiento() {
+  var err = document.getElementById('ma-err'); err.textContent = '';
+  var tipo = document.getElementById('ma-tipo').value, tipoOtro = document.getElementById('ma-tipo-otro').value.trim();
+  var estado = document.getElementById('ma-estado').value;
+  var fecha = document.getElementById('ma-fecha').value;
+  var area = document.getElementById('ma-area').value, areaOtro = document.getElementById('ma-area-otro').value.trim();
+  var ejec = document.getElementById('ma-ejec').value, ejecOtro = document.getElementById('ma-ejec-otro').value.trim();
+  var nombre = document.getElementById('ma-nombre').value.trim();
+  var costoTxt = document.getElementById('ma-costo').value;
+  var desc = document.getElementById('ma-desc').value.trim();
+  if (!tipo) { err.textContent = 'Elige la actividad'; return; }
+  if (tipo === 'Otro' && !tipoOtro) { err.textContent = 'Escribe cuál es la actividad'; return; }
+  if (estado === 'Realizado') {
+    if (!fecha) { err.textContent = 'Elige la fecha en que se realizó'; return; }
+    if (fecha > repHoy()) { err.textContent = 'Un mantenimiento realizado no puede tener fecha futura. Si falta por hacer, elige el estado Pendiente.'; return; }
+  }
+  if (area === 'Otra' && !areaOtro) { err.textContent = 'Escribe cuál es el lugar'; return; }
+  if (ejec === 'Otro' && !ejecOtro) { err.textContent = 'Escribe quién lo realizó'; return; }
+  var costo = null;
+  if (costoTxt !== '') { costo = Number(costoTxt); if (!isFinite(costo) || costo < 0) { err.textContent = 'El costo no es válido'; return; } }
+  if (!desc) { err.textContent = 'Describe qué se hizo o qué falta por hacer'; return; }
+  var btn = document.getElementById('ma-btn'), txt = btn.textContent;
+  btn.disabled = true; btn.textContent = 'Guardando...';
+  var editando = !!maEditId;
+  var payload = {
+    tipo: tipo, tipo_otro: tipo === 'Otro' ? tipoOtro : null, estado: estado, fecha: fecha || null,
+    area: area || null, area_otro: area === 'Otra' ? areaOtro : null,
+    ejecutor: ejec || null, ejecutor_otro: ejec === 'Otro' ? ejecOtro : null, ejecutor_nombre: nombre || null,
+    costo: costo, descripcion: desc
+  };
+  var q = editando ? sb.from('mantenimientos').update(payload).eq('id', maEditId) : sb.from('mantenimientos').insert(payload);
+  q.then(function(res) {
+    if (res.error) throw res.error;
+    toast(editando ? 'Mantenimiento actualizado' : (estado === 'Pendiente' ? 'Pendiente guardado' : 'Mantenimiento guardado'), 'ok');
+    maLimpiar();
+    return cargarMantenimiento();
+  }).catch(function(e) { console.error(e); err.textContent = 'No se pudo guardar. ' + maErr(e); })
+    .finally(function() { btn.disabled = false; btn.textContent = maEditId ? 'Guardar cambios' : 'Guardar'; });
+}
+
+function maEliminar(id) {
+  pedirPasswordConfirm('Ingresa la contraseña para eliminar este registro de mantenimiento:', function() {
+    sb.from('mantenimientos').delete().eq('id', id).then(function(res) {
+      if (res && res.error) throw res.error;
+      if (maEditId === id) maLimpiar();
+      toast('Registro eliminado', 'red');
+      return cargarMantenimiento();
+    }).catch(function(e) { console.error(e); toast('No se pudo eliminar. ' + maErr(e), 'red'); });
+  });
 }
 
 // ===== ACCIONES DE MEJORA DEL GRUPO (convivencia y disciplina) =====
