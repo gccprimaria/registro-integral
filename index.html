@@ -12090,12 +12090,30 @@ function renderSolicitudesJornadaList(el, data, mostrarEstudiante) {
         nombreLine +
         '<span class="tag" style="background:' + color + ';color:#fff;font-size:0.68rem;text-transform:capitalize">' + (s.estado || 'pendiente') + '</span>' +
       '</div>' +
-      '<div style="font-size:0.82rem;color:var(--gray);margin-top:4px">' + fmtD(s.fecha) + ' · ' + (s.jornada_actual || '?') + ' → ' + (s.jornada_solicitada || '?') + '</div>' +
+      '<div style="font-size:0.82rem;color:var(--gray);margin-top:4px">' + fmtD(s.fecha) + ' · ' + sjJornadaLabel(s.jornada_actual) + ' → ' + sjJornadaLabel(s.jornada_solicitada) + '</div>' +
       (s.motivo ? '<div style="font-size:0.85rem;margin-top:6px">' + s.motivo + '</div>' : '') +
+      '<div class="admin-only" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px;font-size:0.76rem;color:var(--gray);font-weight:600">Cambiar estado:' +
+        ['pendiente', 'aprobada', 'rechazada'].map(function(e) {
+          var actual = (s.estado || 'pendiente') === e;
+          return '<button class="btn ' + (actual ? 'btn-primary' : 'btn-ghost') + ' pend-btn" style="text-transform:capitalize"' + (actual ? ' disabled' : ' onclick="sjCambiarEstado(\'' + s.id + '\',\'' + e + '\')"') + '>' + e + '</button>';
+        }).join('') +
+      '</div>' +
       (mostrarEstudiante ? '' : archBoxHTML('solicitud_jornada', s.id)) +
     '</div>';
   }).join('');
   pintarArchivos();
+}
+var sjEstNombre = '';
+function sjCambiarEstado(id, estado) {
+  sb.from('solicitudes_jornada').update({ estado: estado }).eq('id', id).then(function(res) {
+    if (res.error) {
+      if (!res.error.code || res.error.code !== 'VIGENCIA_SOLO_LECTURA') toast('No se pudo cambiar el estado', 'red');
+      return;
+    }
+    toast('Solicitud marcada como ' + estado, 'ok');
+    loadSolicitudesJornadaPage();
+    if (sjEstNombre && document.getElementById('est-solicitudes-jornada-list')) loadSolicitudesJornadaEstudiante(sjEstNombre);
+  }).catch(function(err) { console.error(err); toast('No se pudo cambiar el estado', 'red'); });
 }
 function loadSolicitudesJornadaPage() {
   var el = document.getElementById('sj-list');
@@ -12107,6 +12125,7 @@ function loadSolicitudesJornadaPage() {
 function loadSolicitudesJornadaEstudiante(nombre) {
   var el = document.getElementById('est-solicitudes-jornada-list');
   if (!el) return;
+  sjEstNombre = nombre;
   var estId = resolveEstudianteId(nombre);
   if (!estId) { renderSolicitudesJornadaList(el, [], false); return; }
   sb.from('solicitudes_jornada').select('*').eq('estudiante_id', estId).order('fecha', { ascending: false }).then(function(res) {
