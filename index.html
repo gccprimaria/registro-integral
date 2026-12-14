@@ -1425,6 +1425,7 @@ body.vig-pasado .page{margin-top:48px}
       <button class="type-btn" id="nr-tab-hist-acad" onclick="selNRTipo('hist-acad')" style="flex:1;min-width:130px;font-size:0.8rem">Hist. Academico</button>
       <button class="type-btn" id="nr-tab-jornada" onclick="selNRTipo('jornada')" style="flex:1;min-width:150px;font-size:0.8rem">Solicitud cambio jornada</button>
       <button class="type-btn" id="nr-tab-informe" onclick="selNRTipo('informe')" style="flex:1;min-width:150px;font-size:0.8rem">Informe por asignatura</button>
+      <button class="type-btn" id="nr-tab-remision" onclick="selNRTipo('remision')" style="flex:1;min-width:150px;font-size:0.8rem">Remisión</button>
     </div>
 
     <!-- Formulario citacion -->
@@ -1609,6 +1610,47 @@ body.vig-pasado .page{margin-top:48px}
         <div class="ferr" id="nr-inf-ferr-resumen"></div>
       </div>
       <button class="btn btn-primary" id="nr-inf-btn" onclick="saveNRInforme()" style="width:100%;padding:14px">Guardar informe</button>
+    </div>
+
+    <!-- Formulario remision (psicologo externo y otros especialistas) -->
+    <div class="card form-section" id="nr-form-remision" style="display:none">
+      <div class="serif" style="font-size:1rem;color:var(--navy);font-weight:700">Remisión</div>
+      <div style="font-size:0.8rem;color:var(--gray);margin-top:-4px">Remisión de un estudiante o de su familia a un especialista externo. Adjunta aquí el PDF de la remisión.</div>
+      <div class="field"><label class="lbl">Fecha de la remisión</label><input type="date" id="nr-rm-fecha"><div class="ferr" id="nr-rm-ferr-fecha"></div></div>
+      <div class="field">
+        <label class="lbl">Se remite a</label>
+        <div class="type-grid" style="grid-template-columns:1fr 1fr 1fr">
+          <button class="type-btn" id="nr-rm-dest-Estudiante" onclick="selNRRmDest('Estudiante')">Estudiante</button>
+          <button class="type-btn" id="nr-rm-dest-Familia" onclick="selNRRmDest('Familia')">Familia</button>
+          <button class="type-btn" id="nr-rm-dest-Ambos" onclick="selNRRmDest('Ambos')">Estudiante y familia</button>
+        </div>
+        <div class="ferr" id="nr-rm-ferr-dest"></div>
+      </div>
+      <div class="field">
+        <label class="lbl">Especialista o servicio</label>
+        <select id="nr-rm-esp" onchange="nrRmOtro('esp')"></select>
+        <input type="text" id="nr-rm-esp-otro" placeholder="¿Cuál?" style="display:none;margin-top:8px">
+        <div class="ferr" id="nr-rm-ferr-esp"></div>
+      </div>
+      <div class="field">
+        <label class="lbl">Remitido por</label>
+        <select id="nr-rm-por" onchange="nrRmOtro('por')"></select>
+        <input type="text" id="nr-rm-por-otro" placeholder="¿Quién?" style="display:none;margin-top:8px">
+        <div class="ferr" id="nr-rm-ferr-por"></div>
+      </div>
+      <div class="field"><label class="lbl">Motivo de la remisión</label><textarea id="nr-rm-motivo" rows="3" placeholder="Motivo general de la remisión..."></textarea><div class="ferr" id="nr-rm-ferr-motivo"></div></div>
+      <div class="field">
+        <label class="lbl">Estado</label>
+        <div class="type-grid" style="grid-template-columns:1fr 1fr">
+          <button class="type-btn sel" id="nr-rm-est-entregada" onclick="selNRRmEstado('entregada')">Entregada</button>
+          <button class="type-btn" id="nr-rm-est-en_atencion" onclick="selNRRmEstado('en_atencion')">En atención</button>
+          <button class="type-btn" id="nr-rm-est-sin_respuesta" onclick="selNRRmEstado('sin_respuesta')">Sin respuesta</button>
+          <button class="type-btn" id="nr-rm-est-cerrada" onclick="selNRRmEstado('cerrada')">Cerrada</button>
+        </div>
+      </div>
+      <div class="field"><label class="lbl">Observaciones <span style="color:#94A3B8;font-weight:400;text-transform:none">(opcional)</span></label><textarea id="nr-rm-obs" rows="2" placeholder="Seguimiento, respuesta de la familia, fecha de la cita..."></textarea></div>
+      <div class="field"><label class="lbl">Adjuntar remisión en PDF <span style="color:#94A3B8;font-weight:400;text-transform:none">(opcional, puedes elegir varios)</span></label><input type="file" id="pdf-rm" accept="application/pdf,.pdf" multiple><div style="font-size:0.75rem;color:var(--gray);margin-top:4px">Solo PDF, máximo 10 MB por archivo. Se guarda junto con este registro.</div></div>
+      <button class="btn btn-primary" id="nr-rm-btn" onclick="saveNRRemision()" style="width:100%;padding:14px">Guardar remisión</button>
     </div>
   </div>
 </div>
@@ -5669,7 +5711,7 @@ function adminLogin() {
 var VIG_ACTIVA = null, VIG_VER = null, VIG_ANIOS = [], vigCfgPromesa = null, vigOverlayCache = {};
 var VIG_TABLAS = { registros: 1, casos: 1, quejas: 1, permisos: 1, solicitudes_jornada: 1, compromisos: 1, anotaciones: 1,
   anotaciones_docente: 1, llegadas_tarde_estudiantes: 1, asistencia_personal: 1, seguimientos_docente: 1,
-  informes_asignatura: 1, revision_libros: 1, acciones_grupo: 1, historial_academico: 1 };
+  informes_asignatura: 1, revision_libros: 1, acciones_grupo: 1, historial_academico: 1, remisiones: 1 };
 var VIG_SOLO_BLOQUEA = { marcas_estudiante: 1, archivos_registro: 1, acciones_grupo_archivos: 1 };
 var VIG_ESCRIBE = { insert: 1, update: 1, delete: 1, upsert: 1 };
 
@@ -7672,7 +7714,7 @@ var EST_SECCIONES = [
   ['sec-datos', 'Datos'], ['sec-disc', 'Disciplinario'], ['sec-acad', 'Académico'], ['sec-informes', 'Informes'],
   ['sec-anot', 'Anotaciones'], ['sec-jornada', 'Cambio de jornada'], ['sec-comp-acad', 'Compromisos académicos'],
   ['sec-comp-disc', 'Compromisos disciplinarios'], ['sec-llegadas', 'Llegadas tarde'], ['sec-cit', 'Citaciones acudiente'],
-  ['sec-cit-est', 'Citaciones estudiante'], ['sec-rep', 'Reparación'], ['sec-rep-ent', 'Entregas reparación'], ['sec-susp', 'Suspensiones'], ['sec-pdf', 'PDF']
+  ['sec-cit-est', 'Citaciones estudiante'], ['sec-remision', 'Remisiones'], ['sec-rep', 'Reparación'], ['sec-rep-ent', 'Entregas reparación'], ['sec-susp', 'Suspensiones'], ['sec-pdf', 'PDF']
 ];
 function irSeccionEst(id) {
   var el = document.getElementById(id);
@@ -7758,6 +7800,9 @@ function openEstModal(s) {
   histHTML += '<div class="hist-section" id="sec-cit-est"><div class="hist-title-badge">Citaciones a estudiante</div>';
   histHTML += '<div id="est-citaciones-estudiante-list"><div style="font-size:0.82rem;color:var(--gray)">Cargando...</div></div></div>';
 
+  histHTML += '<div class="hist-section" id="sec-remision"><div class="hist-title-badge">Remisiones a especialistas</div>';
+  histHTML += '<div id="est-remisiones-list"><div style="font-size:0.82rem;color:var(--gray)">Cargando...</div></div></div>';
+
   histHTML += '<div class="hist-section" id="sec-rep"><div class="hist-title-badge">Actividades de reparacion</div>';
   histHTML += '<div id="est-reparaciones-list"><div style="font-size:0.82rem;color:var(--gray)">Cargando...</div></div></div>';
 
@@ -7785,6 +7830,7 @@ function openEstModal(s) {
   loadInformesAsignatura(s.nombre);
   loadAnotaciones(s.nombre);
   loadSolicitudesJornadaEstudiante(s.nombre);
+  loadRemisionesEstudiante(s.nombre);
   loadRegistros('citacion', s.nombre, 'est-citaciones-list');
   loadRegistros('citacion_estudiante', s.nombre, 'est-citaciones-estudiante-list');
   loadRegistros('reparacion', s.nombre, 'est-reparaciones-list');
@@ -8041,6 +8087,7 @@ var ARCH_TIPOS = [
   ['compromiso_academico', 'Compromiso académico'],
   ['compromiso_disciplinario', 'Compromiso disciplinario'],
   ['solicitud_jornada', 'Solicitud cambio de jornada'],
+  ['remision', 'Remisión a especialista'],
   ['caso', 'Caso de convivencia o académico'],
   ['anotacion', 'Anotación general'],
   ['otro', 'Otro documento']
@@ -11369,7 +11416,7 @@ function selEstNR() {
 
 function selNRTipo(tipo) {
   nrTipo = tipo;
-  var tipos = ['citacion','reparacion','suspension','comp-acad','comp-disc','hist-acad','jornada','informe'];
+  var tipos = ['citacion','reparacion','suspension','comp-acad','comp-disc','hist-acad','jornada','informe','remision'];
   tipos.forEach(function(t) {
     var tab = document.getElementById('nr-tab-' + t);
     var form = document.getElementById('nr-form-' + t);
@@ -11377,6 +11424,7 @@ function selNRTipo(tipo) {
     if(form) form.style.display = t === tipo ? 'flex' : 'none';
   });
   nrBools = {};
+  if (tipo === 'remision') nrRmInit();
   if (tipo === 'reparacion' && nrRepModo === 'ent') cargarActividadesEntrega();
 }
 
@@ -12030,6 +12078,149 @@ function saveNRHistorialAcademico() {
     toast('Historial academico guardado', 'ok');
   }).catch(function(err) { console.error(err); toast('Error al guardar', 'red'); })
   .finally(function() { btn.disabled = false; btn.textContent = 'Guardar historial academico'; });
+}
+
+
+// ============================================================
+// REMISIONES (a psicologo externo y otros especialistas)
+// ============================================================
+var RM_ESPECIALISTAS = ['Psicología externa', 'Psiquiatría', 'Neuropsicología', 'Neurología', 'Terapia ocupacional',
+  'Fonoaudiología', 'Optometría u oftalmología', 'EPS / servicio de salud', 'Otro'];
+var RM_REMITENTES = ['Gestoría de sede', 'Psicoorientación', 'Coordinación de Convivencia', 'Coordinación Académica',
+  'Docente o director de grupo', 'Rectoría', 'Otro'];
+var RM_DEST_LABEL = { Estudiante: 'Estudiante', Familia: 'Familia', Ambos: 'Estudiante y familia' };
+var RM_ESTADOS = [['entregada', 'Entregada'], ['en_atencion', 'En atención'], ['sin_respuesta', 'Sin respuesta'], ['cerrada', 'Cerrada']];
+var RM_COLOR = { entregada: 'var(--blue)', en_atencion: 'var(--green)', sin_respuesta: 'var(--amber)', cerrada: 'var(--gray)' };
+var nrRmDest = '', nrRmEstado = 'entregada';
+
+function nrRmInit() {
+  var e = document.getElementById('nr-rm-esp'), r = document.getElementById('nr-rm-por');
+  if (e && !e.options.length) e.innerHTML = RM_ESPECIALISTAS.map(function(x) { return '<option value="' + x + '">' + x + '</option>'; }).join('');
+  if (r && !r.options.length) r.innerHTML = '<option value="">Seleccionar...</option>' + RM_REMITENTES.map(function(x) { return '<option value="' + x + '">' + x + '</option>'; }).join('');
+}
+function nrRmOtro(k) {
+  var v = document.getElementById('nr-rm-' + k).value;
+  document.getElementById('nr-rm-' + k + '-otro').style.display = v === 'Otro' ? '' : 'none';
+}
+function selNRRmDest(d) {
+  nrRmDest = d;
+  ['Estudiante', 'Familia', 'Ambos'].forEach(function(x) {
+    document.getElementById('nr-rm-dest-' + x).className = 'type-btn' + (x === d ? ' sel' : '');
+  });
+}
+function selNRRmEstado(e) {
+  nrRmEstado = e;
+  RM_ESTADOS.forEach(function(x) {
+    document.getElementById('nr-rm-est-' + x[0]).className = 'type-btn' + (x[0] === e ? ' sel' : '');
+  });
+}
+function saveNRRemision() {
+  if (!nrCurrentStudent) { toast('Selecciona un estudiante', 'red'); return; }
+  clearNRFerr('rm', ['fecha', 'dest', 'esp', 'por', 'motivo']);
+  var fecha = document.getElementById('nr-rm-fecha').value;
+  var esp = document.getElementById('nr-rm-esp').value, espOtro = document.getElementById('nr-rm-esp-otro').value.trim();
+  var por = document.getElementById('nr-rm-por').value, porOtro = document.getElementById('nr-rm-por-otro').value.trim();
+  var motivo = document.getElementById('nr-rm-motivo').value.trim();
+  var obs = document.getElementById('nr-rm-obs').value.trim();
+  var ok = true;
+  if (!fecha) { document.getElementById('nr-rm-ferr-fecha').textContent = 'Selecciona la fecha'; ok = false; }
+  if (!nrRmDest) { document.getElementById('nr-rm-ferr-dest').textContent = 'Indica a quién se remite'; ok = false; }
+  if (!esp) { document.getElementById('nr-rm-ferr-esp').textContent = 'Selecciona el especialista'; ok = false; }
+  else if (esp === 'Otro' && !espOtro) { document.getElementById('nr-rm-ferr-esp').textContent = 'Escribe cuál'; ok = false; }
+  if (!por) { document.getElementById('nr-rm-ferr-por').textContent = 'Selecciona quién remite'; ok = false; }
+  else if (por === 'Otro' && !porOtro) { document.getElementById('nr-rm-ferr-por').textContent = 'Escribe quién'; ok = false; }
+  if (!motivo) { document.getElementById('nr-rm-ferr-motivo').textContent = 'Escribe el motivo'; ok = false; }
+  if (!ok) return;
+  var estId = resolveEstudianteId(nrCurrentStudent.nombre, nrCurrentStudent.grado);
+  if (!estId) { toast('No se encontro ese estudiante en la base de datos', 'red'); return; }
+  var pdfs = archTomar('pdf-rm'); if (pdfs.error) { toast(pdfs.error, 'red'); return; }
+  var btn = document.getElementById('nr-rm-btn');
+  btn.disabled = true; btn.textContent = 'Guardando...';
+  sb.from('remisiones').insert({
+    estudiante_id: estId, fecha: fecha, destinatario: nrRmDest,
+    especialista: esp, especialista_otro: esp === 'Otro' ? espOtro : null,
+    remitido_por: por, remitido_por_otro: por === 'Otro' ? porOtro : null,
+    motivo: motivo, estado: nrRmEstado, observaciones: obs || null
+  }).select().single().then(function(res) {
+    if (res.error) throw res.error;
+    document.getElementById('nr-rm-fecha').value = '';
+    document.getElementById('nr-rm-motivo').value = '';
+    document.getElementById('nr-rm-obs').value = '';
+    document.getElementById('nr-rm-esp').selectedIndex = 0; document.getElementById('nr-rm-esp-otro').value = ''; nrRmOtro('esp');
+    document.getElementById('nr-rm-por').selectedIndex = 0; document.getElementById('nr-rm-por-otro').value = ''; nrRmOtro('por');
+    nrRmDest = ''; selNRRmDest(''); selNRRmEstado('entregada');
+    return archPostGuardar('pdf-rm', pdfs.files, estId, 'remision', res.data && res.data.id, 'Remisión guardada');
+  }).catch(function(err) {
+    console.error(err);
+    if (err && err.code === 'VIGENCIA_SOLO_LECTURA') return;
+    toast(/remisiones|relation|schema cache/i.test(String(err && err.message)) ? 'Falta ejecutar remisiones.sql en Supabase' : 'Error al guardar', 'red');
+  })
+  .finally(function() { btn.disabled = false; btn.textContent = 'Guardar remisión'; });
+}
+
+var rmEstNombre = '';
+function rmEspTxt(r) { return r.especialista === 'Otro' ? (r.especialista_otro || 'Otro') : (r.especialista || ''); }
+function rmPorTxt(r) { return r.remitido_por === 'Otro' ? (r.remitido_por_otro || 'Otro') : (r.remitido_por || ''); }
+function rmEstadoLabel(e) { for (var i = 0; i < RM_ESTADOS.length; i++) if (RM_ESTADOS[i][0] === e) return RM_ESTADOS[i][1]; return 'Entregada'; }
+function renderRemisiones(el, data) {
+  if (!el) return;
+  if (!data.length) { el.innerHTML = '<div style="font-size:0.82rem;color:var(--gray)">Sin remisiones registradas.</div>'; return; }
+  el.innerHTML = data.map(function(r) {
+    var est = r.estado || 'entregada', color = RM_COLOR[est] || 'var(--gray)';
+    return '<div style="padding:10px 12px;background:white;border-left:3px solid ' + color + ';border-radius:8px;margin-bottom:8px">' +
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">' +
+        '<div style="font-weight:700;font-size:0.88rem;color:var(--navy)">' + escInf(rmEspTxt(r)) + ' · ' + escInf(RM_DEST_LABEL[r.destinatario] || r.destinatario || '') + '</div>' +
+        '<span class="tag" style="background:' + color + ';color:#fff;font-size:0.68rem">' + escInf(rmEstadoLabel(est)) + '</span>' +
+      '</div>' +
+      '<div style="font-size:0.78rem;color:var(--gray);margin-top:3px">' + fmtD(r.fecha) + (rmPorTxt(r) ? ' · Remitido por: ' + escInf(rmPorTxt(r)) : '') + '</div>' +
+      (r.motivo ? '<div style="font-size:0.85rem;margin-top:6px;line-height:1.5;white-space:pre-line">' + escInf(r.motivo) + '</div>' : '') +
+      (r.observaciones ? '<div style="font-size:0.8rem;color:var(--gray);margin-top:4px;white-space:pre-line"><b>Observaciones:</b> ' + escInf(r.observaciones) + '</div>' : '') +
+      '<div class="admin-only" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px;font-size:0.76rem;color:var(--gray);font-weight:600">Cambiar estado:' +
+        RM_ESTADOS.map(function(x) {
+          var actual = est === x[0];
+          return '<button class="btn ' + (actual ? 'btn-primary' : 'btn-ghost') + ' pend-btn"' + (actual ? ' disabled' : ' onclick="rmCambiarEstado(\'' + r.id + '\',\'' + x[0] + '\')"') + '>' + x[1] + '</button>';
+        }).join('') +
+        '<button class="btn btn-ghost pend-btn" style="color:var(--red);margin-left:auto" onclick="eliminarRemision(\'' + r.id + '\')">Eliminar</button>' +
+      '</div>' +
+      archBoxHTML('remision', r.id) +
+    '</div>';
+  }).join('');
+  pintarArchivos();
+}
+function loadRemisionesEstudiante(nombre) {
+  var el = document.getElementById('est-remisiones-list');
+  if (!el) return;
+  rmEstNombre = nombre;
+  var estId = resolveEstudianteId(nombre);
+  if (!estId) { renderRemisiones(el, []); return; }
+  sb.from('remisiones').select('*').eq('estudiante_id', estId).order('fecha', { ascending: false }).then(function(res) {
+    if (res.error) {
+      console.error(res.error);
+      el.innerHTML = '<div style="font-size:0.82rem;color:var(--gray)">No se pudieron cargar las remisiones. ¿Ya ejecutaste remisiones.sql en Supabase?</div>';
+      return;
+    }
+    renderRemisiones(el, res.data || []);
+  }).catch(function() { renderRemisiones(el, []); });
+}
+function rmCambiarEstado(id, estado) {
+  sb.from('remisiones').update({ estado: estado }).eq('id', id).select().then(function(res) {
+    if (res.error) {
+      if (!res.error.code || res.error.code !== 'VIGENCIA_SOLO_LECTURA') toast('No se pudo cambiar el estado', 'red');
+      return;
+    }
+    toast('Remisión marcada como ' + rmEstadoLabel(estado).toLowerCase(), 'ok');
+    loadRemisionesEstudiante(rmEstNombre);
+  }).catch(function(err) { console.error(err); toast('No se pudo cambiar el estado', 'red'); });
+}
+function eliminarRemision(id) {
+  pedirPasswordConfirm('¿Eliminar esta remisión?\nSus PDF adjuntos seguirán en la ficha hasta que los quites.\nEsta acción no se puede deshacer.', function() {
+    sb.from('remisiones').delete().eq('id', id).select().then(function(res) {
+      if (res.error) { if (res.error.code !== 'VIGENCIA_SOLO_LECTURA') toast('Error al eliminar', 'red'); return; }
+      if (!res.data || !res.data.length) { toast('No se pudo eliminar (permiso de borrado en Supabase)', 'red'); return; }
+      toast('Remisión eliminada', 'red');
+      loadRemisionesEstudiante(rmEstNombre);
+    });
+  });
 }
 
 var nrCjJornada = '';
