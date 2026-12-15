@@ -13814,7 +13814,8 @@ function admLote() {
 function admGuardarFicha(id, an, hecho, etiqueta) {
   an = Object.assign({}, an);
   var fotoDato = typeof an.foto === 'string' && /^data:image\//.test(an.foto) ? an.foto : null;
-  delete an.foto;
+  var verificado = an.__verificado;
+  delete an.foto; delete an.__verificado;
   if (fotoDato) return admGuardarFicha(id, an, hecho, etiqueta).then(function(html) {
     var ced = String(an.cedula || '').replace(/\D/g, '');
     var dueno = ced ? adRows.find(function(x) { return String(x.cedula || '') === ced; }) : null;
@@ -13843,6 +13844,14 @@ function admGuardarFicha(id, an, hecho, etiqueta) {
     }).then(function() {
       return sbAdm.from('aspirantes_notas').insert({ aspirante_id: dup.id, tipo: 'Estado', texto: 'Se actualizó el análisis' + (etiqueta ? ' (' + etiqueta + ')' : '') + '.' });
     }).then(function() { return '<span style="color:#1D4ED8;font-weight:700">Ya existía: se actualizó ' + escInf(dup.nombre) + '</span>'; });
+  }
+  // La lista en pantalla puede estar desactualizada (otra sesión agregó al aspirante): confirmar en la base antes de crear.
+  if (fila.cedula && !verificado) {
+    return sbAdm.from('aspirantes').select('*').eq('cedula', fila.cedula).limit(1).then(function(q) {
+      if (q.error) throw q.error;
+      if (q.data && q.data.length && !adRows.some(function(x) { return x.id === q.data[0].id; })) adRows.push(q.data[0]);
+      return admGuardarFicha(id, Object.assign({}, an, { __verificado: true }), hecho, etiqueta);
+    });
   }
   var nuevo = Object.assign({ id: id, estado: 'Recibida', fecha_postulacion: hoy, analisis: an, updated_at: ahora }, fila);
   if (!nuevo.nombre) nuevo.nombre = 'Revisar: ' + String(etiqueta || 'sin nombre').replace(/\.pdf$/i, '');
