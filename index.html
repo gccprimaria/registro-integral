@@ -2015,13 +2015,28 @@ body.vig-pasado .page{margin-top:48px}
   <div id="adm-main" style="display:none;flex-direction:column;gap:18px">
     <div class="adm-top">
       <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <button class="btn btn-primary" onclick="admLoteElegir()">📥 Cargar hojas de vida</button>
-        <button class="btn btn-ghost" onclick="adNuevo()">➕ Una sola, revisando antes de guardar</button>
+        <button class="btn btn-primary" onclick="admImpAbrir()">📋 Importar análisis de Claude</button>
+        <button class="btn btn-ghost" onclick="adNuevo()">➕ Nueva postulación manual</button>
       </div>
       <input type="file" id="adm-lote-files" accept="application/pdf,.pdf" multiple style="display:none" onchange="admLote()">
       <button class="btn btn-ghost adm-mini" onclick="adLogout()">Cerrar sesión de admisiones</button>
     </div>
-    <div style="font-size:0.8rem;color:var(--gray);margin-top:-8px">«Cargar hojas de vida»: elige uno o varios PDF (un aspirante por PDF). Cada uno se analiza y se guarda solo, con estado «Recibida».</div>
+
+    <div class="card form-section" id="adm-imp-card" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+        <div class="serif" style="font-size:1.1rem;color:var(--navy);font-weight:700">Importar análisis de Claude</div>
+        <button class="btn btn-ghost adm-mini" onclick="document.getElementById('adm-imp-card').style.display='none'">Cerrar</button>
+      </div>
+      <ol style="margin:0;padding-left:20px;font-size:0.86rem;color:var(--text);line-height:1.6">
+        <li>En un chat con Claude, adjunta los PDF de las hojas de vida y escribe: <b>«analiza estas hojas de vida para el registro integral»</b>.</li>
+        <li>Copia el bloque de código que Claude te entrega y pégalo aquí.</li>
+        <li>Elige los mismos PDF para que queden guardados con cada aspirante.</li>
+      </ol>
+      <div class="field"><label class="lbl">Análisis de Claude</label><textarea id="adm-imp-txt" style="min-height:140px;font-family:monospace;font-size:0.8rem" placeholder='[ { "nombre": "...", "cedula": "...", ... } ]'></textarea></div>
+      <div class="field"><label class="lbl">PDF de las hojas de vida (los mismos que analizó Claude)</label><input type="file" id="adm-imp-files" accept="application/pdf,.pdf" multiple></div>
+      <div class="ferr" id="adm-imp-err"></div>
+      <div><button class="btn btn-primary" id="adm-imp-btn" onclick="admImportar()">Importar</button></div>
+    </div>
 
     <div class="card form-section" id="adm-lote-card" style="display:none">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
@@ -2034,7 +2049,7 @@ body.vig-pasado .page{margin-top:48px}
     <div class="card form-section" id="adm-form-card" style="display:none">
       <div class="serif" id="adm-form-titulo" style="font-size:1.1rem;color:var(--navy);font-weight:700">Nueva postulación</div>
       <div class="adm-resumen" id="adm-resumen-ia" style="display:none"></div>
-      <div class="adm-ia">
+      <div class="adm-ia" style="display:none">
         <div class="adm-ia-t" id="adm-ia-t">✨ Sube el PDF y la ficha se llena sola</div>
         <input type="file" id="adm-ia-files" accept="application/pdf,.pdf" multiple>
         <div><button class="btn btn-primary" id="adm-ia-btn" onclick="admAnalizar()">Analizar con IA</button></div>
@@ -2082,7 +2097,7 @@ body.vig-pasado .page{margin-top:48px}
 
       <div class="adm-sub">Documentos (PDF)</div>
       <div id="adm-archivos" style="display:flex;flex-direction:column;gap:8px"></div>
-      <div class="field"><label class="lbl">Agregar otros PDF sin analizar</label>
+      <div class="field"><label class="lbl">Agregar PDF (hoja de vida, certificados, antecedentes)</label>
         <input type="file" id="adm-files" accept="application/pdf,.pdf" multiple>
         <div style="font-size:0.76rem;color:var(--gray);margin-top:5px">Puedes subir el PDF completo tal como lo descargaste. Máximo 20 MB por archivo.</div></div>
 
@@ -13557,27 +13572,7 @@ function admLote() {
             return sbAdm.from('aspirantes_archivos').insert({ aspirante_id: id, nombre_archivo: hecho.nombre_archivo, ruta: hecho.ruta, tamano: hecho.tamano });
           }).then(function() { mal++; st(i, '<span style="color:#B45309;font-weight:700">Guardado sin análisis</span>'); });
         }
-        var fila = admFilaDesdeAnalisis(r.an);
-        var dup = fila.cedula ? adRows.find(function(x) { return x.cedula === fila.cedula; }) : null;
-        if (dup) {
-          var upd = Object.assign({}, fila, { analisis: r.an, updated_at: ahora });
-          delete upd.nombre; delete upd.cedula;
-          ['telefono', 'correo', 'ciudad'].forEach(function(k) { if (dup[k] || !upd[k]) delete upd[k]; });
-          return sbAdm.from('aspirantes').update(upd).eq('id', dup.id).then(function(x) {
-            if (x.error) throw x.error;
-            return sbAdm.from('aspirantes_archivos').insert({ aspirante_id: dup.id, nombre_archivo: hecho.nombre_archivo, ruta: hecho.ruta, tamano: hecho.tamano });
-          }).then(function() {
-            return sbAdm.from('aspirantes_notas').insert({ aspirante_id: dup.id, tipo: 'Estado', texto: 'Llegó un PDF nuevo (' + f.name + ') y se actualizó el análisis.' });
-          }).then(function() { ok++; st(i, '<span style="color:#1D4ED8;font-weight:700">Ya existía: se actualizó ' + escInf(dup.nombre) + '</span>'); });
-        }
-        var nuevo = Object.assign({ id: id, estado: 'Recibida', fecha_postulacion: hoy, analisis: r.an, updated_at: ahora }, fila);
-        if (!nuevo.nombre) nuevo.nombre = 'Revisar: ' + f.name.replace(/\.pdf$/i, '');
-        return sbAdm.from('aspirantes').insert(nuevo).then(function(x) {
-          if (x.error) throw x.error;
-          return sbAdm.from('aspirantes_archivos').insert({ aspirante_id: id, nombre_archivo: hecho.nombre_archivo, ruta: hecho.ruta, tamano: hecho.tamano });
-        }).then(function() {
-          return sbAdm.from('aspirantes_notas').insert({ aspirante_id: id, tipo: 'Estado', texto: 'Postulación cargada y analizada automáticamente (' + f.name + ').' });
-        }).then(function() { ok++; st(i, '<span style="color:#15803D;font-weight:700">Listo: ' + escInf(nuevo.nombre) + '</span>'); });
+        return admGuardarFicha(id, r.an, hecho, f.name).then(function(html) { ok++; st(i, html); });
       }).catch(function(err) {
         console.error(err); mal++;
         if (hecho) sbAdm.storage.from(ADM_BUCKET).remove([hecho.ruta]);
@@ -13587,6 +13582,118 @@ function admLote() {
   }, Promise.resolve()).then(function() {
     document.getElementById('adm-lote-titulo').textContent = 'Terminado: ' + ok + ' analizada(s)' + (mal ? ', ' + mal + ' para revisar' : '') + '.';
     toast('Carga terminada', 'green');
+  });
+}
+
+// Crea o actualiza un aspirante a partir de un analisis (de Claude o de la funcion).
+// hecho = {ruta, nombre_archivo, tamano} o null. Devuelve el texto de estado.
+function admGuardarFicha(id, an, hecho, etiqueta) {
+  var hoy = repHoy(), ahora = new Date().toISOString();
+  var fila = admFilaDesdeAnalisis(an);
+  var regArchivo = function(aid) {
+    return hecho ? sbAdm.from('aspirantes_archivos').insert({ aspirante_id: aid, nombre_archivo: hecho.nombre_archivo, ruta: hecho.ruta, tamano: hecho.tamano }) : Promise.resolve();
+  };
+  var dup = fila.cedula ? adRows.find(function(x) { return x.cedula === fila.cedula; }) : null;
+  if (dup) {
+    var upd = Object.assign({}, fila, { analisis: an, updated_at: ahora });
+    delete upd.nombre; delete upd.cedula;
+    ['telefono', 'correo', 'ciudad'].forEach(function(k) { if (dup[k] || !upd[k]) delete upd[k]; });
+    return sbAdm.from('aspirantes').update(upd).eq('id', dup.id).then(function(x) {
+      if (x.error) throw x.error;
+      return regArchivo(dup.id);
+    }).then(function() {
+      return sbAdm.from('aspirantes_notas').insert({ aspirante_id: dup.id, tipo: 'Estado', texto: 'Se actualizó el análisis' + (etiqueta ? ' (' + etiqueta + ')' : '') + '.' });
+    }).then(function() { return '<span style="color:#1D4ED8;font-weight:700">Ya existía: se actualizó ' + escInf(dup.nombre) + '</span>'; });
+  }
+  var nuevo = Object.assign({ id: id, estado: 'Recibida', fecha_postulacion: hoy, analisis: an, updated_at: ahora }, fila);
+  if (!nuevo.nombre) nuevo.nombre = 'Revisar: ' + String(etiqueta || 'sin nombre').replace(/\.pdf$/i, '');
+  return sbAdm.from('aspirantes').insert(nuevo).then(function(x) {
+    if (x.error) throw x.error;
+    return regArchivo(id);
+  }).then(function() {
+    return sbAdm.from('aspirantes_notas').insert({ aspirante_id: id, tipo: 'Estado', texto: 'Postulación registrada con el análisis de Claude' + (etiqueta ? ' (' + etiqueta + ')' : '') + '.' });
+  }).then(function() { return '<span style="color:#15803D;font-weight:700">Listo: ' + escInf(nuevo.nombre) + '</span>'; });
+}
+
+// ---------- Importar el analisis que Claude entrega en el chat ----------
+function admImpAbrir() {
+  var c = document.getElementById('adm-imp-card');
+  c.style.display = 'flex';
+  document.getElementById('adm-imp-err').textContent = '';
+  c.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  setTimeout(function() { document.getElementById('adm-imp-txt').focus(); }, 300);
+}
+function admImpNorm(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\.pdf$/, '').replace(/[^a-z0-9]+/g, ''); }
+function admImpLeer(txt) {
+  txt = String(txt || '').trim().replace(/^```[a-z]*\s*/i, '').replace(/```\s*$/, '').trim();
+  var j = JSON.parse(txt);
+  var items = Array.isArray(j) ? j : (Array.isArray(j.aspirantes) ? j.aspirantes : [j]);
+  return items.filter(function(x) { return x && typeof x === 'object'; });
+}
+// Empareja cada aspirante con su PDF: por nombre de archivo y, si no, por su nombre.
+function admImpEmparejar(items, files) {
+  var libres = files.slice(), out = [];
+  items.forEach(function(it) {
+    var pick = -1, arch = admImpNorm(it.archivo);
+    if (arch) pick = libres.findIndex(function(f) { var n = admImpNorm(f.name); return n === arch || n.indexOf(arch) >= 0 || arch.indexOf(n) >= 0; });
+    if (pick < 0 && it.nombre) {
+      var pals = adNorm(it.nombre).split(/\s+/).filter(function(w) { return w.length > 2; });
+      pick = libres.findIndex(function(f) {
+        var n = adNorm(f.name), c = 0;
+        pals.forEach(function(w) { if (n.indexOf(w) >= 0) c++; });
+        return c >= 2;
+      });
+    }
+    out.push(pick >= 0 ? libres.splice(pick, 1)[0] : null);
+  });
+  if (items.length === 1 && !out[0] && libres.length === 1) out[0] = libres.shift();
+  return { pares: out, sobrantes: libres };
+}
+function admImportar() {
+  var err = document.getElementById('adm-imp-err');
+  err.textContent = '';
+  var items;
+  try { items = admImpLeer(document.getElementById('adm-imp-txt').value); }
+  catch (e) { err.textContent = 'No se pudo leer el análisis. Copia completo el bloque de código que te dio Claude, sin agregarle nada.'; return; }
+  if (!items.length) { err.textContent = 'El análisis está vacío.'; return; }
+  var files = Array.prototype.slice.call(document.getElementById('adm-imp-files').files || []);
+  var e = admValidarPdfs(files);
+  if (e) { err.textContent = e; return; }
+  var em = admImpEmparejar(items, files);
+  var btn = document.getElementById('adm-imp-btn');
+  btn.disabled = true;
+  var card = document.getElementById('adm-lote-card');
+  var rows = document.getElementById('adm-lote-rows');
+  card.style.display = 'flex';
+  document.getElementById('adm-lote-titulo').textContent = 'Importando ' + items.length + ' aspirante(s)...';
+  rows.innerHTML = items.map(function(it, i) {
+    var f = em.pares[i];
+    return '<div class="adm-arch"><span>🧑‍🏫 ' + escInf(it.nombre || 'Sin nombre') + '<span style="color:var(--gray)"> · ' + (f ? '📄 ' + escInf(f.name) : 'sin PDF') +
+      '</span></span><span id="adm-lote-st-' + i + '" style="color:var(--gray)">En espera</span></div>';
+  }).join('') + em.sobrantes.map(function(f) {
+    return '<div class="adm-arch"><span>📄 ' + escInf(f.name) + '</span><span style="color:#B45309;font-weight:700">No se encontró su aspirante en el análisis</span></div>';
+  }).join('');
+  var st = function(i, html) { document.getElementById('adm-lote-st-' + i).innerHTML = html; };
+  var ok = 0, mal = 0;
+  items.reduce(function(p, it, i) {
+    return p.then(function() {
+      var id = admUuid(), f = em.pares[i], hecho = null;
+      st(i, f ? 'Subiendo PDF...' : 'Guardando...');
+      return (f ? admSubirSolo(id, [f]) : Promise.resolve([])).then(function(h) {
+        hecho = h[0] || null;
+        st(i, 'Guardando...');
+        return admGuardarFicha(id, it, hecho, f ? f.name : '');
+      }).then(function(html) { ok++; st(i, html); }).catch(function(e2) {
+        console.error(e2); mal++;
+        if (hecho) sbAdm.storage.from(ADM_BUCKET).remove([hecho.ruta]);
+        st(i, '<span style="color:var(--red);font-weight:700">Error: ' + escInf(adErr(e2)) + '</span>');
+      }).then(function() { return adCargar(); });
+    });
+  }, Promise.resolve()).then(function() {
+    btn.disabled = false;
+    document.getElementById('adm-lote-titulo').textContent = 'Terminado: ' + ok + ' importado(s)' + (mal ? ', ' + mal + ' con error' : '') + '.';
+    if (!mal) { document.getElementById('adm-imp-txt').value = ''; document.getElementById('adm-imp-files').value = ''; document.getElementById('adm-imp-card').style.display = 'none'; }
+    toast('Importación terminada', mal ? 'red' : 'green');
   });
 }
 
