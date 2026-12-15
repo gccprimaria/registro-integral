@@ -377,6 +377,9 @@ body.vig-pasado .page{margin-top:48px}
 .adm-nota{border-left:3px solid var(--blue);background:var(--gray-bg);border-radius:8px;padding:8px 12px;font-size:0.86rem;white-space:pre-wrap}
 .adm-nota.estado{border-left-color:var(--amber)}
 .adm-nota-f{font-size:0.72rem;color:var(--gray);margin-bottom:3px;font-weight:700}
+.adm-ia{background:linear-gradient(135deg,#EFF6FF,#F5F3FF);border:1.5px dashed #93C5FD;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.adm-ia-t{font-weight:800;color:var(--navy);font-size:0.95rem}
+.adm-resumen{background:#F0FDF4;border-left:4px solid #16A34A;border-radius:10px;padding:10px 14px;font-size:0.88rem;color:var(--text);line-height:1.5}
 @media (max-width:700px){.adm-grid,.adm-cargos,.adm-filtros{grid-template-columns:1fr}}
 </style>
 </head>
@@ -2011,12 +2014,32 @@ body.vig-pasado .page{margin-top:48px}
 
   <div id="adm-main" style="display:none;flex-direction:column;gap:18px">
     <div class="adm-top">
-      <button class="btn btn-primary" onclick="adNuevo()">➕ Nueva postulación</button>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="admLoteElegir()">📥 Cargar hojas de vida</button>
+        <button class="btn btn-ghost" onclick="adNuevo()">➕ Una sola, revisando antes de guardar</button>
+      </div>
+      <input type="file" id="adm-lote-files" accept="application/pdf,.pdf" multiple style="display:none" onchange="admLote()">
       <button class="btn btn-ghost adm-mini" onclick="adLogout()">Cerrar sesión de admisiones</button>
+    </div>
+    <div style="font-size:0.8rem;color:var(--gray);margin-top:-8px">«Cargar hojas de vida»: elige uno o varios PDF (un aspirante por PDF). Cada uno se analiza y se guarda solo, con estado «Recibida».</div>
+
+    <div class="card form-section" id="adm-lote-card" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+        <div class="adm-ia-t" id="adm-lote-titulo"></div>
+        <button class="btn btn-ghost adm-mini" onclick="document.getElementById('adm-lote-card').style.display='none'">Ocultar</button>
+      </div>
+      <div id="adm-lote-rows" style="display:flex;flex-direction:column;gap:8px"></div>
     </div>
 
     <div class="card form-section" id="adm-form-card" style="display:none">
       <div class="serif" id="adm-form-titulo" style="font-size:1.1rem;color:var(--navy);font-weight:700">Nueva postulación</div>
+      <div class="adm-resumen" id="adm-resumen-ia" style="display:none"></div>
+      <div class="adm-ia">
+        <div class="adm-ia-t" id="adm-ia-t">✨ Sube el PDF y la ficha se llena sola</div>
+        <input type="file" id="adm-ia-files" accept="application/pdf,.pdf" multiple>
+        <div><button class="btn btn-primary" id="adm-ia-btn" onclick="admAnalizar()">Analizar con IA</button></div>
+        <div id="adm-ia-estado" style="font-size:0.84rem;color:var(--gray)"></div>
+      </div>
 
       <div class="adm-sub">Datos del aspirante</div>
       <div class="adm-grid">
@@ -2059,7 +2082,7 @@ body.vig-pasado .page{margin-top:48px}
 
       <div class="adm-sub">Documentos (PDF)</div>
       <div id="adm-archivos" style="display:flex;flex-direction:column;gap:8px"></div>
-      <div class="field"><label class="lbl">Agregar PDF (hoja de vida, certificados, antecedentes)</label>
+      <div class="field"><label class="lbl">Agregar otros PDF sin analizar</label>
         <input type="file" id="adm-files" accept="application/pdf,.pdf" multiple>
         <div style="font-size:0.76rem;color:var(--gray);margin-top:5px">Puedes subir el PDF completo tal como lo descargaste. Máximo 20 MB por archivo.</div></div>
 
@@ -13131,6 +13154,7 @@ function adRender() {
       '<div class="adm-nombre">' + escInf(a.nombre) + '</div>' +
       '<div class="adm-meta">' + escInf(meta) + '</div>' +
       (a.titulo_pregrado ? '<div class="adm-meta">' + escInf(a.titulo_pregrado) + '</div>' : '') + cargos +
+      (a.analisis && a.analisis.resumen ? '<div class="adm-meta" style="color:var(--text);margin-top:5px">' + escInf(a.analisis.resumen) + '</div>' : '') +
       '<div class="adm-tags">' + tags + '</div></div>' +
       '<div class="adm-meta" style="white-space:nowrap">📎 ' + adNumArchivos(a) + '</div></div>';
   }).join('');
@@ -13169,12 +13193,16 @@ function adLlenarForm(a) {
   document.querySelectorAll('input[name="adm-cargo"]').forEach(function(ch) { ch.checked = cargos.indexOf(ch.value) !== -1; });
   document.getElementById('adm-cargo-otro').value = otros.join(', ');
   document.getElementById('adm-files').value = '';
+  document.getElementById('adm-ia-files').value = '';
+  document.getElementById('adm-ia-estado').textContent = '';
   document.getElementById('adm-err').textContent = '';
   document.getElementById('adm-progreso').textContent = '';
   document.getElementById('adm-nota').value = '';
   adOtro(); adEnlace();
 }
 function adNuevo() {
+  admDescartarPend(); admAnalisis = null; admPintarResumen(null);
+  document.getElementById('adm-ia-t').textContent = '✨ Sube el PDF y la ficha se llena sola';
   adEditId = null; adEditEstado = null; adArchivos = [];
   adLlenarForm(null);
   document.getElementById('adm-form-titulo').textContent = 'Nueva postulación';
@@ -13188,8 +13216,11 @@ function adNuevo() {
 function adAbrir(id) {
   var a = adRows.find(function(x) { return x.id === id; });
   if (!a) return;
+  admDescartarPend();
   adEditId = id; adEditEstado = a.estado;
   adLlenarForm(a);
+  admAnalisis = a.analisis || null; admPintarResumen(admAnalisis);
+  document.getElementById('adm-ia-t').textContent = '✨ Volver a analizar con IA (usa sus PDF guardados y los que agregues aquí)';
   document.getElementById('adm-form-titulo').textContent = a.nombre;
   document.getElementById('adm-eliminar-btn').style.display = 'inline-flex';
   document.getElementById('adm-seg-wrap').style.display = 'flex';
@@ -13198,6 +13229,7 @@ function adAbrir(id) {
   adCargarArchivos(); adCargarNotas();
 }
 function adCerrarForm() {
+  if (!adEditId) admDescartarPend();
   adEditId = null; adEditEstado = null;
   document.getElementById('adm-form-card').style.display = 'none';
 }
@@ -13239,6 +13271,9 @@ function adGuardar() {
     }
   }
   d.updated_at = new Date().toISOString();
+  if (admAnalisis) d.analisis = admAnalisis;
+  if (!adEditId) d.id = admPendId || admUuid();
+  var pendientes = adEditId ? [] : admPend.slice();
   var btn = document.getElementById('adm-guardar-btn');
   btn.disabled = true; loading(true);
   var editando = !!adEditId;
@@ -13254,6 +13289,11 @@ function adGuardar() {
     if (!editando) nota = { aspirante_id: a.id, tipo: 'Estado', texto: 'Postulación registrada (' + a.estado + ').' };
     else if (estadoAntes && estadoAntes !== a.estado) nota = { aspirante_id: a.id, tipo: 'Estado', texto: 'Cambio de estado: ' + estadoAntes + ' → ' + a.estado + '.' };
     return (nota ? sbAdm.from('aspirantes_notas').insert(nota) : Promise.resolve()).then(function() {
+      return Promise.all(pendientes.map(function(h) {
+        return sbAdm.from('aspirantes_archivos').insert({ aspirante_id: a.id, nombre_archivo: h.nombre_archivo, ruta: h.ruta, tamano: h.tamano });
+      }));
+    }).then(function() {
+      admPend = []; admPendId = null;
       return adSubirArchivos(a.id, files, prog);
     }).then(function(fallos) {
       return { a: a, fallos: fallos };
@@ -13355,6 +13395,198 @@ function adAgregarNota() {
     if (res.error) { toast('No se pudo guardar la nota', 'red'); return; }
     document.getElementById('adm-nota').value = '';
     adCargarNotas();
+  });
+}
+
+// ---------- Fase 2: analisis automatico con IA ----------
+var admPendId = null, admPend = [], admAnalisis = null;
+function admUuid() {
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) { var r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });
+}
+function admValidarPdfs(files) {
+  for (var i = 0; i < files.length; i++) {
+    if (!/\.pdf$/i.test(files[i].name) && files[i].type !== 'application/pdf') return '«' + files[i].name + '» no es un PDF.';
+    if (files[i].size > ADM_MAX_MB * 1024 * 1024) return '«' + files[i].name + '» pesa más de ' + ADM_MAX_MB + ' MB.';
+  }
+  return '';
+}
+// Sube sin registrar en la tabla (para aspirantes que aun no existen)
+function admSubirSolo(id, files) {
+  var hechos = [];
+  return files.reduce(function(p, f) {
+    return p.then(function() {
+      var ruta = id + '/' + Date.now() + '_' + adNombreSeguro(f.name);
+      return sbAdm.storage.from(ADM_BUCKET).upload(ruta, f, { contentType: 'application/pdf', upsert: false }).then(function(res) {
+        if (res.error) throw res.error;
+        hechos.push({ ruta: ruta, nombre_archivo: f.name, tamano: f.size });
+      });
+    });
+  }, Promise.resolve()).then(function() { return hechos; });
+}
+function admInvocar(rutas) {
+  return sbAdm.functions.invoke('analizar-hoja-vida', { body: { rutas: rutas.slice(-5), hoy: repHoy() } }).then(function(res) {
+    if (res.error) {
+      var ctx = res.error.context;
+      if (ctx && typeof ctx.json === 'function') {
+        return ctx.json().then(function(j) { throw new Error(j && j.error ? j.error : res.error.message); }, function() { throw res.error; });
+      }
+      throw res.error;
+    }
+    if (!res.data || !res.data.analisis) throw new Error((res.data && res.data.error) || 'La función no devolvió la ficha.');
+    return res.data.analisis;
+  });
+}
+function admFilaDesdeAnalisis(an) {
+  an = an || {};
+  var s = function(v) { v = (v === null || v === undefined) ? '' : String(v).trim(); return v === '' ? null : v; };
+  var fecha = s(an.antecedentes_fecha);
+  if (fecha && !/^\d{4}-\d{2}-\d{2}$/.test(fecha)) fecha = null;
+  var ced = s(an.cedula); if (ced) ced = ced.replace(/[^0-9]/g, '') || null;
+  return {
+    nombre: s(an.nombre), cedula: ced, telefono: s(an.telefono), correo: s(an.correo), ciudad: s(an.ciudad),
+    titulo_pregrado: s(an.titulo_pregrado), posgrado: s(an.posgrado), perfil: s(an.perfil),
+    posibles_cargos: Array.isArray(an.posibles_cargos) ? an.posibles_cargos : [],
+    valoracion: AD_VALOR.indexOf(an.valoracion) >= 0 ? an.valoracion : 'Sin valorar',
+    ley1918: AD_LEY.indexOf(an.ley1918) >= 0 ? an.ley1918 : 'Sin revisar',
+    antecedentes_fecha: fecha, experiencia_primaria: s(an.experiencia_primaria), experiencia_total: s(an.experiencia_total),
+    alertas: s(an.alertas), pros: s(an.pros), contras: s(an.contras), que_pedir: s(an.que_pedir), preguntas: s(an.preguntas)
+  };
+}
+function admPintarResumen(an) {
+  var el = document.getElementById('adm-resumen-ia');
+  if (an && an.resumen) { el.innerHTML = '<b>✨ Resumen del análisis:</b> ' + escInf(an.resumen); el.style.display = 'block'; }
+  else el.style.display = 'none';
+}
+function admAplicarAnalisis(an) {
+  var f = admFilaDesdeAnalisis(an);
+  var soloSiVacio = ['nombre', 'cedula', 'telefono', 'correo', 'ciudad'];
+  Object.keys(AD_CAMPOS).forEach(function(k) {
+    if (!(k in f) || k === 'estado') return;
+    var el = document.getElementById(AD_CAMPOS[k]);
+    if (soloSiVacio.indexOf(k) >= 0 && el.value.trim()) return;
+    if (f[k] !== null && f[k] !== undefined) el.value = f[k];
+  });
+  var sel = document.getElementById('adm-perfil');
+  if (f.perfil && AD_PERFILES.indexOf(f.perfil) >= 0) { sel.value = f.perfil; document.getElementById('adm-perfil-otro').value = ''; }
+  else if (f.perfil) { sel.value = 'Otro'; document.getElementById('adm-perfil-otro').value = f.perfil; }
+  document.querySelectorAll('input[name="adm-cargo"]').forEach(function(ch) { ch.checked = f.posibles_cargos.indexOf(ch.value) !== -1; });
+  admAnalisis = an;
+  admPintarResumen(an);
+  adOtro();
+}
+function admPintarPend() {
+  if (adEditId) return;
+  var el = document.getElementById('adm-archivos');
+  el.innerHTML = admPend.map(function(f) {
+    return '<div class="adm-arch"><span>📄 ' + escInf(f.nombre_archivo) + ' <span style="color:var(--gray)">· se guarda al dar Guardar</span></span>' +
+      '<span><button class="btn btn-ghost" onclick=\'adVerArchivo(' + JSON.stringify(f.ruta) + ')\'>Ver</button></span></div>';
+  }).join('');
+}
+function admDescartarPend() {
+  if (admPend.length && sbAdm) sbAdm.storage.from(ADM_BUCKET).remove(admPend.map(function(f) { return f.ruta; }));
+  admPend = []; admPendId = null;
+}
+function admAnalizar() {
+  var est = document.getElementById('adm-ia-estado');
+  var btn = document.getElementById('adm-ia-btn');
+  var input = document.getElementById('adm-ia-files');
+  var files = Array.prototype.slice.call(input.files || []);
+  var e = admValidarPdfs(files);
+  if (e) { est.innerHTML = '<span style="color:var(--red)">' + escInf(e) + '</span>'; return; }
+  var editando = !!adEditId;
+  if (!files.length && !(editando ? adArchivos.length : admPend.length)) { est.innerHTML = '<span style="color:var(--red)">Elige primero el PDF de la hoja de vida.</span>'; return; }
+  if (!editando && !admPendId) admPendId = admUuid();
+  var id = editando ? adEditId : admPendId;
+  btn.disabled = true;
+  est.textContent = files.length ? 'Subiendo PDF...' : 'Preparando...';
+  admSubirSolo(id, files).then(function(hechos) {
+    input.value = '';
+    if (editando) {
+      return Promise.all(hechos.map(function(h) { return sbAdm.from('aspirantes_archivos').insert({ aspirante_id: id, nombre_archivo: h.nombre_archivo, ruta: h.ruta, tamano: h.tamano }); }))
+        .then(function() { return adArchivos.map(function(a) { return a.ruta; }).concat(hechos.map(function(h) { return h.ruta; })); });
+    }
+    admPend = admPend.concat(hechos); admPintarPend();
+    return admPend.map(function(h) { return h.ruta; });
+  }).then(function(rutas) {
+    est.textContent = 'Analizando la hoja de vida y sus soportes... puede tardar de 30 segundos a 2 minutos.';
+    return admInvocar(rutas);
+  }).then(function(an) {
+    admAplicarAnalisis(an);
+    btn.disabled = false;
+    est.innerHTML = '<span style="color:#15803D;font-weight:700">Listo. Revisa la ficha y dale Guardar.</span>';
+    if (editando) { adCargarArchivos(); }
+  }).catch(function(err) {
+    console.error(err);
+    btn.disabled = false;
+    est.innerHTML = '<span style="color:var(--red)">No se pudo analizar: ' + escInf(adErr(err)) + '</span>';
+    if (editando) adCargarArchivos();
+  });
+}
+
+// ---------- Carga de varias hojas de vida a la vez ----------
+function admLoteElegir() { var i = document.getElementById('adm-lote-files'); i.value = ''; i.click(); }
+function admLote() {
+  var files = Array.prototype.slice.call(document.getElementById('adm-lote-files').files || []);
+  if (!files.length) return;
+  var e = admValidarPdfs(files);
+  if (e) { toast(e, 'red'); return; }
+  var card = document.getElementById('adm-lote-card');
+  var rows = document.getElementById('adm-lote-rows');
+  card.style.display = 'flex';
+  document.getElementById('adm-lote-titulo').textContent = 'Cargando ' + files.length + ' hoja(s) de vida. No cierres esta página hasta que termine.';
+  rows.innerHTML = files.map(function(f, i) {
+    return '<div class="adm-arch"><span>📄 ' + escInf(f.name) + '</span><span id="adm-lote-st-' + i + '" style="color:var(--gray)">En espera</span></div>';
+  }).join('');
+  var st = function(i, html) { document.getElementById('adm-lote-st-' + i).innerHTML = html; };
+  var ok = 0, mal = 0;
+  files.reduce(function(p, f, i) {
+    return p.then(function() {
+      var id = admUuid(), hecho = null;
+      st(i, 'Subiendo...');
+      return admSubirSolo(id, [f]).then(function(h) {
+        hecho = h[0];
+        st(i, 'Analizando...');
+        return admInvocar([hecho.ruta]).then(function(an) { return { an: an }; }, function(err) { return { err: err }; });
+      }).then(function(r) {
+        var hoy = repHoy(), ahora = new Date().toISOString();
+        if (r.err) {
+          return sbAdm.from('aspirantes').insert({ id: id, nombre: 'Revisar: ' + f.name.replace(/\.pdf$/i, ''), estado: 'Recibida', fecha_postulacion: hoy,
+            alertas: '- No se pudo analizar automáticamente: ' + adErr(r.err) }).then(function(x) {
+            if (x.error) throw x.error;
+            return sbAdm.from('aspirantes_archivos').insert({ aspirante_id: id, nombre_archivo: hecho.nombre_archivo, ruta: hecho.ruta, tamano: hecho.tamano });
+          }).then(function() { mal++; st(i, '<span style="color:#B45309;font-weight:700">Guardado sin análisis</span>'); });
+        }
+        var fila = admFilaDesdeAnalisis(r.an);
+        var dup = fila.cedula ? adRows.find(function(x) { return x.cedula === fila.cedula; }) : null;
+        if (dup) {
+          var upd = Object.assign({}, fila, { analisis: r.an, updated_at: ahora });
+          delete upd.nombre; delete upd.cedula;
+          ['telefono', 'correo', 'ciudad'].forEach(function(k) { if (dup[k] || !upd[k]) delete upd[k]; });
+          return sbAdm.from('aspirantes').update(upd).eq('id', dup.id).then(function(x) {
+            if (x.error) throw x.error;
+            return sbAdm.from('aspirantes_archivos').insert({ aspirante_id: dup.id, nombre_archivo: hecho.nombre_archivo, ruta: hecho.ruta, tamano: hecho.tamano });
+          }).then(function() {
+            return sbAdm.from('aspirantes_notas').insert({ aspirante_id: dup.id, tipo: 'Estado', texto: 'Llegó un PDF nuevo (' + f.name + ') y se actualizó el análisis.' });
+          }).then(function() { ok++; st(i, '<span style="color:#1D4ED8;font-weight:700">Ya existía: se actualizó ' + escInf(dup.nombre) + '</span>'); });
+        }
+        var nuevo = Object.assign({ id: id, estado: 'Recibida', fecha_postulacion: hoy, analisis: r.an, updated_at: ahora }, fila);
+        if (!nuevo.nombre) nuevo.nombre = 'Revisar: ' + f.name.replace(/\.pdf$/i, '');
+        return sbAdm.from('aspirantes').insert(nuevo).then(function(x) {
+          if (x.error) throw x.error;
+          return sbAdm.from('aspirantes_archivos').insert({ aspirante_id: id, nombre_archivo: hecho.nombre_archivo, ruta: hecho.ruta, tamano: hecho.tamano });
+        }).then(function() {
+          return sbAdm.from('aspirantes_notas').insert({ aspirante_id: id, tipo: 'Estado', texto: 'Postulación cargada y analizada automáticamente (' + f.name + ').' });
+        }).then(function() { ok++; st(i, '<span style="color:#15803D;font-weight:700">Listo: ' + escInf(nuevo.nombre) + '</span>'); });
+      }).catch(function(err) {
+        console.error(err); mal++;
+        if (hecho) sbAdm.storage.from(ADM_BUCKET).remove([hecho.ruta]);
+        st(i, '<span style="color:var(--red);font-weight:700">Error: ' + escInf(adErr(err)) + '</span>');
+      }).then(function() { return adCargar(); });
+    });
+  }, Promise.resolve()).then(function() {
+    document.getElementById('adm-lote-titulo').textContent = 'Terminado: ' + ok + ' analizada(s)' + (mal ? ', ' + mal + ' para revisar' : '') + '.';
+    toast('Carga terminada', 'green');
   });
 }
 
