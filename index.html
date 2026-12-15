@@ -240,6 +240,12 @@ body.docente-mode #admin-app > nav,
 body.docente-mode #admin-app > .page{display:none !important;}
 body.form-publico-mode #admin-app{display:none !important;}
 body.admin-locked #admin-app{display:none !important;}
+/* Enlace /admisiones: solo la consola de admision docente, sin menu ni otras secciones */
+body.admision-mode #admin-app > nav,
+body.admision-mode #admin-app > .page:not(#page-admision),
+body.admision-mode #vig-banner{display:none !important;}
+body.admision-mode #page-admision{display:flex !important;margin:0 auto;max-width:1280px;}
+body.admision-mode .adm-solo-admin{display:none !important;}
 .form-publico-screen{display:none;min-height:100vh;align-items:flex-start;justify-content:center;background:var(--bg);font-family:'DM Sans',sans-serif;padding:40px 16px;}
 .form-publico-screen.open{display:flex;}
 .form-publico-card{background:#fff;border-radius:16px;padding:30px 26px;max-width:460px;width:100%;box-shadow:0 4px 24px rgba(15,41,66,0.12);}
@@ -370,6 +376,19 @@ body.vig-pasado .page{margin-top:48px}
 .adm-sede.res{background:#FFFBEB;border-color:#FDE68A;color:#92400E}
 .adm-sede.no{background:#FEF2F2;border-color:#FECACA;color:#991B1B}
 .adm-sede.nd{background:var(--gray-bg);color:var(--gray)}
+.adm-proc{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.adm-paso{border:1px solid var(--gray-light);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;background:#fff}
+.adm-paso.hecho{border-color:#BBF7D0;background:#F7FEF9}
+.adm-paso.alerta{border-color:#FECACA;background:#FFF8F8}
+.adm-paso-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.adm-paso-t{font-weight:800;color:var(--navy);font-size:0.88rem}
+.adm-paso-e{font-size:0.75rem;font-weight:700;color:var(--gray)}
+.adm-paso input,.adm-paso select,.adm-paso textarea{padding:8px 10px;font-size:0.85rem}
+.adm-paso textarea{min-height:58px}
+.adm-paso .fila{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.adm-paso label{font-size:0.7rem;font-weight:800;color:#64748B;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:3px;display:block}
+.adm-paso .btn{padding:8px 12px;font-size:0.82rem}
+@media (max-width:1100px){.adm-proc{grid-template-columns:1fr}}
 .adm-sede-f{display:grid;grid-template-columns:150px 170px 1fr;gap:10px;align-items:center}
 .adm-sede-f b{font-size:0.85rem;color:var(--navy)}
 @media (max-width:880px){.adm-sedes{grid-template-columns:1fr}.adm-sede-f{grid-template-columns:1fr}}
@@ -5868,6 +5887,13 @@ window.onload = function() {
   if (params.has('llegadas')) {
     document.body.classList.add('form-publico-mode');
     initFormLlegadas();
+    return;
+  }
+  if (params.has('admisiones')) {
+    try { history.replaceState(null, '', '/admisiones/'); } catch(e) {}
+    document.body.classList.add('admision-mode');
+    document.title = 'Admisión docente · Gimnasio ComfaCasanare';
+    showPage('admision');
     return;
   }
   if (params.has('asistencia')) {
@@ -13061,9 +13087,9 @@ function exportQuejasPDF() {
 var ADM_EMAIL = 'admisiones@registrointegral.com';
 var ADM_BUCKET = 'admisiones';
 var ADM_MAX_MB = 20;
-var AD_ESTADOS = ['Recibida', 'En revisión', 'Documentos pendientes', 'Entrevista', 'Admitido', 'Banco de elegibles', 'No admitido'];
+var AD_ESTADOS = ['Recibida', 'En revisión', 'Documentos pendientes', 'Entrevista', 'Pruebas psicotécnicas', 'Admitido', 'Banco de elegibles', 'No admitido'];
 var AD_ESTADO_COLOR = { 'Recibida': ['#F1F5F9', '#334155'], 'En revisión': ['#DBEAFE', '#1E40AF'], 'Documentos pendientes': ['#FEF3C7', '#92400E'],
-  'Entrevista': ['#EDE9FE', '#5B21B6'], 'Admitido': ['#D1FAE5', '#065F46'], 'Banco de elegibles': ['#CCFBF1', '#115E59'], 'No admitido': ['#FEE2E2', '#991B1B'] };
+  'Entrevista': ['#EDE9FE', '#5B21B6'], 'Pruebas psicotécnicas': ['#FCE7F3', '#9D174D'], 'Admitido': ['#D1FAE5', '#065F46'], 'Banco de elegibles': ['#CCFBF1', '#115E59'], 'No admitido': ['#FEE2E2', '#991B1B'] };
 var AD_PERFILES = ['Primaria general', 'Lenguaje', 'Matemáticas', 'Ciencias Naturales', 'Ciencias Sociales', 'Inglés / Bilingüismo',
   'Educación Física', 'Artes', 'Música y teatro', 'Informática / Tecnología', 'Fundamentos del Ser / Ética', 'Preescolar', 'Secundaria', 'Apoyo / Inclusión', 'Otro'];
 var AD_CARGOS = ['Docente de primaria (titular)', 'Docente de área en primaria', 'Director de grupo', 'Reemplazo o vacante temporal',
@@ -13333,6 +13359,7 @@ function adVista() {
       '<button class="btn btn-ghost adm-mini" onclick=\'adEditar(' + JSON.stringify(a.id) + ')\'>✏️ Editar</button></div></div>' +
     (an.resumen ? '<div class="adm-resumen"><b>Resumen:</b> ' + escInf(an.resumen) + '</div>' : '') +
     admVistaSedes(an) +
+    admVistaProceso(a) +
     '<div class="adm-v-datos">' +
       adDato('Cédula', a.cedula) + adDato('Teléfono', a.telefono) + adDato('Correo', a.correo) + adDato('Ciudad', a.ciudad) +
       adDato('Fecha de postulación', adFecha(a.fecha_postulacion)) + adDato('Perfil', a.perfil) +
@@ -13880,6 +13907,87 @@ function admImportar() {
     document.getElementById('adm-lote-titulo').textContent = 'Terminado: ' + ok + ' importado(s)' + (mal ? ', ' + mal + ' con error' : '') + '.';
     if (!mal) { document.getElementById('adm-imp-txt').value = ''; document.getElementById('adm-imp-files').value = ''; document.getElementById('adm-imp-card').style.display = 'none'; }
     toast('Importación terminada', mal ? 'red' : 'green');
+  });
+}
+
+// ---------- Proceso de seleccion: entrevista, psicotecnicas y decision ----------
+var AD_ENT_RES = ['Programada', 'Realizada', 'No asistió', 'Cancelada'];
+var AD_PSI_RES = ['Pendiente de resultado', 'Favorable', 'Con observaciones', 'Desfavorable'];
+var AD_DEC = ['Admitido', 'Rechazado', 'Banco de elegibles'];
+var AD_DEC_ESTADO = { 'Admitido': 'Admitido', 'Rechazado': 'No admitido', 'Banco de elegibles': 'Banco de elegibles' };
+function admOptsSel(arr, val, primero) {
+  return (primero ? '<option value="">' + escInf(primero) + '</option>' : '') +
+    arr.map(function(t) { return '<option' + (t === val ? ' selected' : '') + '>' + escInf(t) + '</option>'; }).join('');
+}
+function admVistaProceso(a) {
+  var p = a.proceso || {}, e = p.entrevista || {}, s = p.psicotecnicas || {}, d = p.decision || {};
+  var id = JSON.stringify(a.id);
+  var estE = e.fecha ? (e.resultado || 'Programada') + ' · ' + adFecha(e.fecha) + (e.hora ? ' ' + e.hora : '') : 'Sin programar';
+  var estS = s.fecha ? (s.resultado || 'Pendiente de resultado') + ' · enviada ' + adFecha(s.fecha) : 'Sin enviar';
+  var estD = d.decision ? d.decision + (d.fecha ? ' · ' + adFecha(d.fecha) : '') : 'Sin decisión';
+  var clsE = e.resultado === 'Realizada' ? ' hecho' : (e.resultado === 'No asistió' || e.resultado === 'Cancelada') ? ' alerta' : '';
+  var clsS = (s.resultado === 'Favorable' || s.resultado === 'Con observaciones') ? ' hecho' : s.resultado === 'Desfavorable' ? ' alerta' : '';
+  var clsD = d.decision === 'Admitido' || d.decision === 'Banco de elegibles' ? ' hecho' : d.decision === 'Rechazado' ? ' alerta' : '';
+  return '<div class="adm-v-sec"><h4>Proceso de selección</h4><div class="adm-proc">' +
+    '<div class="adm-paso' + clsE + '"><div class="adm-paso-h"><span class="adm-paso-t">1. Entrevista</span><span class="adm-paso-e">' + escInf(estE) + '</span></div>' +
+      '<div class="fila"><div><label>Fecha</label><input type="date" id="adm-p-ent-fecha" value="' + escInf(e.fecha || '') + '"></div>' +
+      '<div><label>Hora</label><input type="time" id="adm-p-ent-hora" value="' + escInf(e.hora || '') + '"></div></div>' +
+      '<div><label>Resultado</label><select id="adm-p-ent-res">' + admOptsSel(AD_ENT_RES, e.resultado || 'Programada') + '</select></div>' +
+      '<div><label>Notas de la entrevista</label><textarea id="adm-p-ent-not" placeholder="Quién la hizo, impresiones, acuerdos...">' + escInf(e.notas || '') + '</textarea></div>' +
+      '<button class="btn btn-ghost" onclick=\'admGuardarPaso(' + id + ', "entrevista")\'>Guardar entrevista</button></div>' +
+    '<div class="adm-paso' + clsS + '"><div class="adm-paso-h"><span class="adm-paso-t">2. Pruebas psicotécnicas</span><span class="adm-paso-e">' + escInf(estS) + '</span></div>' +
+      '<div><label>Fecha en que se envió</label><input type="date" id="adm-p-psi-fecha" value="' + escInf(s.fecha || '') + '"></div>' +
+      '<div><label>Resultado</label><select id="adm-p-psi-res">' + admOptsSel(AD_PSI_RES, s.resultado || 'Pendiente de resultado') + '</select></div>' +
+      '<div><label>Observaciones</label><textarea id="adm-p-psi-obs" placeholder="Quién aplicó la prueba, resultado, recomendaciones...">' + escInf(s.observaciones || '') + '</textarea></div>' +
+      '<button class="btn btn-ghost" onclick=\'admGuardarPaso(' + id + ', "psicotecnicas")\'>Guardar pruebas</button></div>' +
+    '<div class="adm-paso' + clsD + '"><div class="adm-paso-h"><span class="adm-paso-t">3. Decisión final</span><span class="adm-paso-e">' + escInf(estD) + '</span></div>' +
+      '<div class="fila"><div><label>Decisión</label><select id="adm-p-dec">' + admOptsSel(AD_DEC, d.decision || '', 'Seleccionar...') + '</select></div>' +
+      '<div><label>Fecha</label><input type="date" id="adm-p-dec-fecha" value="' + escInf(d.fecha || repHoy()) + '"></div></div>' +
+      '<div><label>Justificación</label><textarea id="adm-p-dec-just" placeholder="Por qué se admite, se rechaza o queda en el banco...">' + escInf(d.justificacion || '') + '</textarea></div>' +
+      '<button class="btn btn-primary" onclick=\'admGuardarPaso(' + id + ', "decision")\'>Guardar decisión</button></div>' +
+  '</div></div>';
+}
+function admGuardarPaso(id, paso) {
+  var a = adRows.find(function(x) { return x.id === id; });
+  if (!a) return;
+  var v = function(k) { var el = document.getElementById(k); return el ? el.value.trim() : ''; };
+  var proceso = JSON.parse(JSON.stringify(a.proceso || {}));
+  var estado = a.estado, nota = '', iEst = function(e) { return AD_ESTADOS.indexOf(e); };
+  if (paso === 'entrevista') {
+    if (!v('adm-p-ent-fecha')) { toast('Escribe la fecha de la entrevista', 'red'); return; }
+    proceso.entrevista = { fecha: v('adm-p-ent-fecha'), hora: v('adm-p-ent-hora'), resultado: v('adm-p-ent-res'), notas: v('adm-p-ent-not') };
+    if (iEst(estado) < iEst('Entrevista')) estado = 'Entrevista';
+    nota = 'Entrevista: ' + proceso.entrevista.resultado.toLowerCase() + ' para el ' + adFecha(proceso.entrevista.fecha) +
+      (proceso.entrevista.hora ? ' a las ' + proceso.entrevista.hora : '') + '.' + (proceso.entrevista.notas ? '\n' + proceso.entrevista.notas : '');
+  } else if (paso === 'psicotecnicas') {
+    if (!v('adm-p-psi-fecha')) { toast('Escribe la fecha en que se envió a las pruebas', 'red'); return; }
+    proceso.psicotecnicas = { fecha: v('adm-p-psi-fecha'), resultado: v('adm-p-psi-res'), observaciones: v('adm-p-psi-obs') };
+    if (iEst(estado) < iEst('Pruebas psicotécnicas')) estado = 'Pruebas psicotécnicas';
+    nota = 'Pruebas psicotécnicas (enviada el ' + adFecha(proceso.psicotecnicas.fecha) + '): ' + proceso.psicotecnicas.resultado.toLowerCase() + '.' +
+      (proceso.psicotecnicas.observaciones ? '\n' + proceso.psicotecnicas.observaciones : '');
+  } else {
+    if (!v('adm-p-dec')) { toast('Elige la decisión', 'red'); return; }
+    if (!v('adm-p-dec-just')) { toast('Escribe la justificación de la decisión', 'red'); return; }
+    proceso.decision = { decision: v('adm-p-dec'), fecha: v('adm-p-dec-fecha') || repHoy(), justificacion: v('adm-p-dec-just') };
+    estado = AD_DEC_ESTADO[proceso.decision.decision] || estado;
+    nota = 'Decisión: ' + proceso.decision.decision.toUpperCase() + ' (' + adFecha(proceso.decision.fecha) + ').\nJustificación: ' + proceso.decision.justificacion;
+  }
+  var antes = a.estado;
+  loading(true);
+  sbAdm.from('aspirantes').update({ proceso: proceso, estado: estado, updated_at: new Date().toISOString() }).eq('id', id).then(function(res) {
+    if (res.error) {
+      loading(false);
+      if (/proceso/i.test(res.error.message || '')) toast('Falta ejecutar en Supabase el SQL del proceso de selección', 'red');
+      else toast('No se pudo guardar: ' + adErr(res.error), 'red');
+      return;
+    }
+    var notas = [{ aspirante_id: id, tipo: 'Nota', texto: nota }];
+    if (antes !== estado) notas.push({ aspirante_id: id, tipo: 'Estado', texto: 'Cambio de estado: ' + antes + ' → ' + estado + '.' });
+    return sbAdm.from('aspirantes_notas').insert(notas).then(function() {
+      loading(false);
+      toast('Guardado', 'green');
+      return adCargar();
+    });
   });
 }
 
