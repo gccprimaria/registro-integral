@@ -360,7 +360,19 @@ body.vig-pasado .page{margin-top:48px}
 .adm-tile.on{border-color:var(--blue);box-shadow:0 0 0 3px rgba(59,130,246,0.15)}
 .adm-tile-n{font-size:1.5rem;font-weight:800;color:var(--navy);line-height:1.1}
 .adm-tile-l{font-size:0.75rem;font-weight:600;color:var(--gray);margin-top:2px}
-.adm-filtros{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}
+.adm-filtros{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px}
+.adm-sedes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.adm-sede{border-radius:12px;padding:10px 14px;border:1px solid var(--gray-light)}
+.adm-sede .t{font-size:0.72rem;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;opacity:0.85}
+.adm-sede .n{font-weight:800;font-size:0.95rem;margin-top:2px}
+.adm-sede .m{font-size:0.82rem;line-height:1.45;margin-top:4px;color:var(--text)}
+.adm-sede.ok{background:#F0FDF4;border-color:#BBF7D0;color:#166534}
+.adm-sede.res{background:#FFFBEB;border-color:#FDE68A;color:#92400E}
+.adm-sede.no{background:#FEF2F2;border-color:#FECACA;color:#991B1B}
+.adm-sede.nd{background:var(--gray-bg);color:var(--gray)}
+.adm-sede-f{display:grid;grid-template-columns:150px 170px 1fr;gap:10px;align-items:center}
+.adm-sede-f b{font-size:0.85rem;color:var(--navy)}
+@media (max-width:880px){.adm-sedes{grid-template-columns:1fr}.adm-sede-f{grid-template-columns:1fr}}
 .adm-lista{display:flex;flex-direction:column;gap:10px}
 .adm-row{background:#fff;border:1px solid var(--gray-light);border-radius:13px;padding:14px 18px;cursor:pointer;display:flex;gap:14px;justify-content:space-between;align-items:flex-start}
 .adm-row:hover{border-color:var(--blue)}
@@ -2074,6 +2086,7 @@ body.vig-pasado .page{margin-top:48px}
       <input type="text" id="adm-q" placeholder="Buscar por nombre, cédula o título..." oninput="adRender()">
       <select id="adm-f-perfil" onchange="adRender()"></select>
       <select id="adm-f-valor" onchange="adRender()"></select>
+      <select id="adm-f-sede" onchange="adRender()"><option value="">Todas las sedes</option><option value="preescolar">Apto para preescolar</option><option value="primaria">Apto para primaria</option><option value="bachillerato">Apto para bachillerato</option></select>
     </div>
     <div class="adm-md">
       <div class="adm-nav" id="adm-lista"><div class="empty"><p>Cargando...</p></div></div>
@@ -2111,6 +2124,13 @@ body.vig-pasado .page{margin-top:48px}
             <div class="field" style="grid-column:1/-1"><label class="lbl">Cargos para los que podría servir</label>
               <div class="adm-cargos" id="adm-cargos"></div>
               <input type="text" id="adm-cargo-otro" placeholder="Otro cargo (opcional)" style="margin-top:8px"></div>
+          </div>
+
+          <div class="adm-sub">Aptitud por sede</div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div class="adm-sede-f"><b>Preescolar</b><select id="adm-apt-preescolar"></select><input type="text" id="adm-apt-preescolar-m" placeholder="Motivo"></div>
+            <div class="adm-sede-f"><b>Primaria</b><select id="adm-apt-primaria"></select><input type="text" id="adm-apt-primaria-m" placeholder="Motivo"></div>
+            <div class="adm-sede-f"><b>Bachillerato</b><select id="adm-apt-bachillerato"></select><input type="text" id="adm-apt-bachillerato-m" placeholder="Motivo"></div>
           </div>
 
           <div class="adm-sub">Revisión</div>
@@ -13051,6 +13071,32 @@ var AD_CARGOS = ['Docente de primaria (titular)', 'Docente de área en primaria'
 var AD_VALOR = ['Sin valorar', 'Alta', 'Media-alta', 'Media', 'Media-baja', 'Baja'];
 var AD_LEY = ['Sin revisar', 'Válida para el Gimnasio', 'Hecha para otra entidad', 'Cédula no coincide', 'Vencida (más de un año)', 'No la adjuntó'];
 
+var AD_SEDES = ['preescolar', 'primaria', 'bachillerato'];
+var AD_SEDE_NOMBRE = { preescolar: 'Preescolar', primaria: 'Primaria', bachillerato: 'Bachillerato' };
+var AD_APT = ['Apta', 'Apta con reservas', 'No apta'];
+// Lee la aptitud por sede guardada en el analisis: { preescolar: {nivel, motivo}, ... }
+function admSedes(an) {
+  var out = {}, s = an && an.sedes;
+  if (!s || typeof s !== 'object') return out;
+  AD_SEDES.forEach(function(k) {
+    var v = s[k];
+    if (!v) return;
+    if (typeof v === 'string') v = { nivel: v, motivo: '' };
+    out[k] = { nivel: AD_APT.indexOf(v.nivel) >= 0 ? v.nivel : (v.nivel || 'Sin evaluar'), motivo: v.motivo || '' };
+  });
+  return out;
+}
+function admVistaSedes(an) {
+  var sd = admSedes(an);
+  if (!Object.keys(sd).length) return '';
+  return '<div class="adm-sedes">' + AD_SEDES.map(function(k) {
+    var v = sd[k] || { nivel: 'Sin evaluar', motivo: '' };
+    var cls = v.nivel === 'Apta' ? 'ok' : v.nivel === 'Apta con reservas' ? 'res' : v.nivel === 'No apta' ? 'no' : 'nd';
+    var ic = cls === 'ok' ? '✅ ' : cls === 'res' ? '⚠️ ' : cls === 'no' ? '❌ ' : '';
+    return '<div class="adm-sede ' + cls + '"><div class="t">' + AD_SEDE_NOMBRE[k] + '</div><div class="n">' + ic + escInf(v.nivel) + '</div>' +
+      (v.motivo ? '<div class="m">' + escInf(v.motivo) + '</div>' : '') + '</div>';
+  }).join('') + '</div>';
+}
 var sbAdm = null, adRows = [], adEditId = null, adEditEstado = null, adFiltroEstado = '', adArchivos = [];
 
 function adCliente() {
@@ -13074,6 +13120,7 @@ function adLlenarSelects() {
   document.getElementById('adm-ley').innerHTML = adOpts(AD_LEY);
   document.getElementById('adm-f-perfil').innerHTML = adOpts(AD_PERFILES, 'Todos los perfiles');
   document.getElementById('adm-f-valor').innerHTML = adOpts(AD_VALOR, 'Todas las valoraciones');
+  AD_SEDES.forEach(function(k) { document.getElementById('adm-apt-' + k).innerHTML = adOpts(AD_APT, 'Sin evaluar'); });
   document.getElementById('adm-cargos').innerHTML = AD_CARGOS.map(function(c, i) {
     return '<label><input type="checkbox" name="adm-cargo" value="' + escInf(c) + '"> ' + escInf(c) + '</label>';
   }).join('');
@@ -13174,10 +13221,12 @@ function adRender() {
   var q = adNorm(document.getElementById('adm-q').value.trim());
   var fp = document.getElementById('adm-f-perfil').value;
   var fv = document.getElementById('adm-f-valor').value;
+  var fs = document.getElementById('adm-f-sede').value;
   var lista = adRows.filter(function(a) {
     if (adFiltroEstado && a.estado !== adFiltroEstado) return false;
     if (fp && a.perfil !== fp) return false;
     if (fv && (a.valoracion || 'Sin valorar') !== fv) return false;
+    if (fs) { var sd = admSedes(a.analisis)[fs]; if (!sd || (sd.nivel !== 'Apta' && sd.nivel !== 'Apta con reservas')) return false; }
     if (q) {
       var hay = adNorm([a.nombre, a.cedula, a.titulo_pregrado, a.posgrado, a.perfil, (a.posibles_cargos || []).join(' ')].join(' '));
       if (hay.indexOf(q) === -1) return false;
@@ -13235,6 +13284,11 @@ function adLlenarForm(a) {
   document.getElementById('adm-err').textContent = '';
   document.getElementById('adm-progreso').textContent = '';
   document.getElementById('adm-nota').value = '';
+  var sds = admSedes(a.analisis);
+  AD_SEDES.forEach(function(k) {
+    document.getElementById('adm-apt-' + k).value = sds[k] ? sds[k].nivel : '';
+    document.getElementById('adm-apt-' + k + '-m').value = sds[k] ? (sds[k].motivo || '') : '';
+  });
   adOtro(); adEnlace();
 }
 function adNuevo() {
@@ -13278,6 +13332,7 @@ function adVista() {
       '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div class="adm-v-estado"><select onchange=\'adCambiarEstado(' + JSON.stringify(a.id) + ', this.value)\'>' + estados + '</select></div>' +
       '<button class="btn btn-ghost adm-mini" onclick=\'adEditar(' + JSON.stringify(a.id) + ')\'>✏️ Editar</button></div></div>' +
     (an.resumen ? '<div class="adm-resumen"><b>Resumen:</b> ' + escInf(an.resumen) + '</div>' : '') +
+    admVistaSedes(an) +
     '<div class="adm-v-datos">' +
       adDato('Cédula', a.cedula) + adDato('Teléfono', a.telefono) + adDato('Correo', a.correo) + adDato('Ciudad', a.ciudad) +
       adDato('Fecha de postulación', adFecha(a.fecha_postulacion)) + adDato('Perfil', a.perfil) +
@@ -13407,7 +13462,13 @@ function adGuardar() {
     }
   }
   d.updated_at = new Date().toISOString();
-  if (admAnalisis) d.analisis = admAnalisis;
+  var baseAn = admAnalisis || (adEditId ? ((adRows.find(function(x) { return x.id === adEditId; }) || {}).analisis) : null) || {};
+  var sedesF = {}, haySede = false;
+  AD_SEDES.forEach(function(k) {
+    var n = document.getElementById('adm-apt-' + k).value, m = document.getElementById('adm-apt-' + k + '-m').value.trim();
+    if (n || m) { sedesF[k] = { nivel: n || 'Sin evaluar', motivo: m }; haySede = true; }
+  });
+  if (haySede || Object.keys(baseAn).length) d.analisis = Object.assign({}, baseAn, { sedes: sedesF });
   if (!adEditId) d.id = admPendId || admUuid();
   var pendientes = adEditId ? [] : admPend.slice();
   var btn = document.getElementById('adm-guardar-btn');
@@ -13721,7 +13782,11 @@ function admGuardarFicha(id, an, hecho, etiqueta) {
     ['telefono', 'correo', 'ciudad'].forEach(function(k) { if (dup[k] || !upd[k]) delete upd[k]; });
     return sbAdm.from('aspirantes').update(upd).eq('id', dup.id).then(function(x) {
       if (x.error) throw x.error;
-      return regArchivo(dup.id);
+      if (!hecho) return;
+      return sbAdm.from('aspirantes_archivos').select('id').eq('aspirante_id', dup.id).eq('nombre_archivo', hecho.nombre_archivo).then(function(ya) {
+        if (ya.data && ya.data.length) { sbAdm.storage.from(ADM_BUCKET).remove([hecho.ruta]); return; }
+        return regArchivo(dup.id);
+      });
     }).then(function() {
       return sbAdm.from('aspirantes_notas').insert({ aspirante_id: dup.id, tipo: 'Estado', texto: 'Se actualizó el análisis' + (etiqueta ? ' (' + etiqueta + ')' : '') + '.' });
     }).then(function() { return '<span style="color:#1D4ED8;font-weight:700">Ya existía: se actualizó ' + escInf(dup.nombre) + '</span>'; });
