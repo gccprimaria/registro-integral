@@ -417,6 +417,15 @@ body.vig-pasado .page{margin-top:48px}
 .adm-nm{display:block;width:100%;text-align:left;background:transparent;border:none;border-left:4px solid transparent;border-radius:9px;padding:10px 12px;font-family:'DM Sans',sans-serif;font-size:0.9rem;font-weight:600;color:var(--navy);cursor:pointer;line-height:1.3}
 .adm-nm:hover{background:var(--gray-bg)}
 .adm-nm.on{background:#EFF6FF;color:#1D4ED8}
+.adm-av{flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;overflow:hidden;background:#E2E8F0;color:#475569;font-weight:700;font-family:'DM Sans',sans-serif}
+.adm-av img{width:100%;height:100%;object-fit:cover;display:block}
+.adm-av.s{width:32px;height:32px;font-size:0.72rem}
+.adm-av.l{width:88px;height:88px;font-size:1.6rem;border:3px solid #fff;box-shadow:0 2px 8px rgba(15,41,66,0.18)}
+.adm-nm{display:flex;align-items:center;gap:10px}
+.adm-fotobox{position:relative;flex:none;cursor:pointer;background:none;border:none;padding:0}
+.adm-fotobox .cam{position:absolute;right:-2px;bottom:-2px;width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-size:0.85rem;border:2px solid #fff}
+.adm-foto-ayuda{font-size:0.72rem;color:var(--gray);margin-top:6px;max-width:260px}
+.adm-foto-ayuda button{background:none;border:none;color:#B91C1C;font-size:0.72rem;cursor:pointer;padding:0;text-decoration:underline}
 .adm-nav-n{font-size:0.72rem;color:var(--gray);font-weight:700;text-transform:uppercase;letter-spacing:0.05em;padding:6px 12px 8px}
 .adm-det{min-width:0;display:flex;flex-direction:column;gap:16px}
 .adm-v{display:flex;flex-direction:column;gap:16px}
@@ -13267,9 +13276,10 @@ function adRender() {
   }
   el.innerHTML = '<div class="adm-nav-n">' + lista.length + ' aspirante(s)</div>' + lista.map(function(a) {
     var c = AD_ESTADO_COLOR[a.estado] || ['#F1F5F9', '#334155'];
-    return '<button class="adm-nm' + (a.id === adSelId ? ' on' : '') + '" style="border-left-color:' + c[1] + '" title="' + escInf(a.estado) + '" onclick=\'adAbrir(' + JSON.stringify(a.id) + ')\'>' + escInf(a.nombre) + '</button>';
+    return '<button class="adm-nm' + (a.id === adSelId ? ' on' : '') + '" style="border-left-color:' + c[1] + '" title="' + escInf(a.estado) + '" onclick=\'adAbrir(' + JSON.stringify(a.id) + ')\'>' + adAvatar(a, 's') + '<span>' + escInf(a.nombre) + '</span></button>';
   }).join('');
   if (!adModoForm) adVista();
+  admFotosCargar();
 }
 
 function adOtro() {
@@ -13353,8 +13363,13 @@ function adVista() {
     adAlertasAuto(a).map(function(t) { return adTag(t[0], t[1], t[2]); }).join('');
   var estados = AD_ESTADOS.map(function(e) { return '<option' + (e === a.estado ? ' selected' : '') + '>' + escInf(e) + '</option>'; }).join('');
   box.innerHTML = '<div class="card adm-v">' +
-    '<div class="adm-v-h"><div><div class="adm-v-nombre">' + escInf(a.nombre) + '</div>' +
-      '<div class="adm-tags">' + tags + '</div></div>' +
+    '<div class="adm-v-h"><div style="display:flex;gap:16px;align-items:flex-start;min-width:0">' +
+      '<div style="flex:none;text-align:center"><button class="adm-fotobox" title="Cambiar foto" onclick=\'admFotoElegir(' + JSON.stringify(a.id) + ')\'>' + adAvatar(a, 'l') + '<span class="cam">📷</span></button>' +
+      (a.foto ? '<div class="adm-foto-ayuda"><button onclick=\'admFotoQuitar(' + JSON.stringify(a.id) + ')\'>Quitar foto</button></div>' : '') + '</div>' +
+      '<div style="min-width:0"><div class="adm-v-nombre">' + escInf(a.nombre) + '</div>' +
+      '<div class="adm-tags">' + tags + '</div>' +
+      (a.foto ? '' : '<div class="adm-foto-ayuda">Sin foto: haz clic en el círculo para subirla, o recorta la foto del PDF (Win + Shift + S) y pégala aquí con Ctrl + V.</div>') +
+      '</div></div>' +
       '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div class="adm-v-estado"><select onchange=\'adCambiarEstado(' + JSON.stringify(a.id) + ', this.value)\'>' + estados + '</select></div>' +
       '<button class="btn btn-ghost adm-mini" onclick=\'adEditar(' + JSON.stringify(a.id) + ')\'>✏️ Editar</button></div></div>' +
     (an.resumen ? '<div class="adm-resumen"><b>Resumen:</b> ' + escInf(an.resumen) + '</div>' : '') +
@@ -13797,6 +13812,17 @@ function admLote() {
 // Crea o actualiza un aspirante a partir de un analisis (de Claude o de la funcion).
 // hecho = {ruta, nombre_archivo, tamano} o null. Devuelve el texto de estado.
 function admGuardarFicha(id, an, hecho, etiqueta) {
+  an = Object.assign({}, an);
+  var fotoDato = typeof an.foto === 'string' && /^data:image\//.test(an.foto) ? an.foto : null;
+  delete an.foto;
+  if (fotoDato) return admGuardarFicha(id, an, hecho, etiqueta).then(function(html) {
+    var ced = String(an.cedula || '').replace(/\D/g, '');
+    var dueno = ced ? adRows.find(function(x) { return String(x.cedula || '') === ced; }) : null;
+    var destino = dueno ? dueno.id : id;
+    return fetch(fotoDato).then(function(r) { return r.blob(); }).then(function(b) { return admFotoSubir(destino, b, true); })
+      .then(function() { return html + ' <span style="color:var(--gray)">· con foto</span>'; })
+      .catch(function(e) { console.error(e); return html + ' <span style="color:#B45309">· la foto no se pudo guardar</span>'; });
+  });
   var hoy = repHoy(), ahora = new Date().toISOString();
   var fila = admFilaDesdeAnalisis(an);
   var regArchivo = function(aid) {
@@ -13991,6 +14017,102 @@ function admGuardarPaso(id, paso) {
   });
 }
 
+// ---------- Fotos de los aspirantes ----------
+var adFotoUrl = {};
+function adIniciales(n) {
+  return String(n || '?').replace(/^Revisar:\s*/i, '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map(function(w) { return w[0]; }).join('').toUpperCase() || '?';
+}
+function adAvatar(a, tam) {
+  var url = a.foto ? adFotoUrl[a.foto] : null;
+  return '<span class="adm-av ' + tam + '" data-foto="' + escInf(a.foto || '') + '">' + (url ? '<img src="' + escInf(url) + '" alt="">' : escInf(adIniciales(a.nombre))) + '</span>';
+}
+function admFotosPintar() {
+  document.querySelectorAll('#page-admision .adm-av[data-foto]').forEach(function(el) {
+    var u = adFotoUrl[el.getAttribute('data-foto')];
+    if (u && !el.querySelector('img')) el.innerHTML = '<img src="' + escInf(u) + '" alt="">';
+  });
+}
+function admFotosCargar() {
+  var faltan = adRows.map(function(a) { return a.foto; }).filter(function(f) { return f && !adFotoUrl[f]; });
+  if (!faltan.length) return Promise.resolve();
+  return sbAdm.storage.from(ADM_BUCKET).createSignedUrls(faltan, 6 * 3600).then(function(res) {
+    (res.data || []).forEach(function(x) { if (x.signedUrl && x.path) adFotoUrl[x.path] = x.signedUrl; });
+    admFotosPintar();
+  }).catch(function(e) { console.error(e); });
+}
+// Recorta al centro (un poco hacia arriba, donde suele estar la cara) y deja un JPG de 400 x 400.
+function admFotoPreparar(blob) {
+  return new Promise(function(ok, mal) {
+    var img = new Image(), u = URL.createObjectURL(blob);
+    img.onload = function() {
+      var w = img.naturalWidth, h = img.naturalHeight, lado = Math.min(w, h);
+      var sx = (w - lado) / 2, sy = h > w ? Math.max(0, Math.min(h - lado, (h - lado) * 0.3)) : 0;
+      var c = document.createElement('canvas'); c.width = c.height = 400;
+      var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 400, 400);
+      g.drawImage(img, sx, sy, lado, lado, 0, 0, 400, 400);
+      URL.revokeObjectURL(u);
+      c.toBlob(function(b) { b ? ok(b) : mal(new Error('No se pudo procesar la imagen')); }, 'image/jpeg', 0.85);
+    };
+    img.onerror = function() { URL.revokeObjectURL(u); mal(new Error('El archivo no es una imagen válida')); };
+    img.src = u;
+  });
+}
+function admFotoSubir(id, blob, silencioso) {
+  var ruta = 'fotos/' + id + '.jpg';
+  return admFotoPreparar(blob).then(function(jpg) {
+    return sbAdm.storage.from(ADM_BUCKET).upload(ruta, jpg, { upsert: true, contentType: 'image/jpeg', cacheControl: '60' });
+  }).then(function(r) {
+    if (r.error) throw r.error;
+    return sbAdm.from('aspirantes').update({ foto: ruta }).eq('id', id);
+  }).then(function(r) {
+    if (r.error) {
+      if (/foto/.test(r.error.message || '') && /column/i.test(r.error.message || '')) throw new Error('Falta ejecutar en Supabase el SQL de fotos (admision_fotos.sql).');
+      throw r.error;
+    }
+    delete adFotoUrl[ruta];
+    var a = adRows.find(function(x) { return x.id === id; });
+    if (a) a.foto = ruta;
+    if (!silencioso) { toast('Foto guardada', 'green'); adRender(); }
+  });
+}
+function admFotoElegir(id) {
+  var inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = 'image/*';
+  inp.onchange = function() {
+    var f = inp.files && inp.files[0];
+    if (!f) return;
+    loading(true);
+    admFotoSubir(id, f).catch(function(e) { console.error(e); toast(adErr(e) || 'No se pudo guardar la foto', 'red'); }).then(function() { loading(false); });
+  };
+  inp.click();
+}
+function admFotoQuitar(id) {
+  var a = adRows.find(function(x) { return x.id === id; });
+  if (!a || !a.foto) return;
+  var ruta = a.foto;
+  sbAdm.from('aspirantes').update({ foto: null }).eq('id', id).then(function(r) {
+    if (r.error) { toast('No se pudo quitar la foto', 'red'); return; }
+    sbAdm.storage.from(ADM_BUCKET).remove([ruta]);
+    delete adFotoUrl[ruta]; a.foto = null;
+    toast('Foto quitada', 'green'); adRender();
+  });
+}
+// Pegar una foto (Ctrl + V) mientras se ve la ficha de un aspirante.
+document.addEventListener('paste', function(ev) {
+  var pag = document.getElementById('page-admision');
+  if (!pag || pag.offsetParent === null || !adSelId || adModoForm) return;
+  var t = ev.target;
+  if (t && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && t.type !== 'file'))) return;
+  var items = (ev.clipboardData && ev.clipboardData.items) || [];
+  var img = null;
+  for (var i = 0; i < items.length; i++) if (items[i].kind === 'file' && /^image\//.test(items[i].type)) { img = items[i].getAsFile(); break; }
+  if (!img) return;
+  ev.preventDefault();
+  var id = adSelId;
+  loading(true);
+  admFotoSubir(id, img).catch(function(e) { console.error(e); toast(adErr(e) || 'No se pudo guardar la foto', 'red'); }).then(function() { loading(false); });
+});
+
 function adEliminar() {
   if (!adEditId) return;
   var a = adRows.find(function(x) { return x.id === adEditId; });
@@ -13999,6 +14121,7 @@ function adEliminar() {
     loading(true);
     sbAdm.from('aspirantes_archivos').select('ruta').eq('aspirante_id', id).then(function(res) {
       var rutas = (res.data || []).map(function(x) { return x.ruta; });
+      if (a && a.foto) rutas.push(a.foto);
       return rutas.length ? sbAdm.storage.from(ADM_BUCKET).remove(rutas) : null;
     }).then(function() {
       return sbAdm.from('aspirantes').delete().eq('id', id);
