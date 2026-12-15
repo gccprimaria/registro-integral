@@ -380,6 +380,29 @@ body.vig-pasado .page{margin-top:48px}
 .adm-ia{background:linear-gradient(135deg,#EFF6FF,#F5F3FF);border:1.5px dashed #93C5FD;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
 .adm-ia-t{font-weight:800;color:var(--navy);font-size:0.95rem}
 .adm-resumen{background:#F0FDF4;border-left:4px solid #16A34A;border-radius:10px;padding:10px 14px;font-size:0.88rem;color:var(--text);line-height:1.5}
+.adm-md{display:grid;grid-template-columns:270px 1fr;gap:16px;align-items:start}
+.adm-nav{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto;background:#fff;border:1px solid var(--gray-light);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:2px}
+.adm-nav .empty{padding:24px 10px}
+.adm-nm{display:block;width:100%;text-align:left;background:transparent;border:none;border-left:4px solid transparent;border-radius:9px;padding:10px 12px;font-family:'DM Sans',sans-serif;font-size:0.9rem;font-weight:600;color:var(--navy);cursor:pointer;line-height:1.3}
+.adm-nm:hover{background:var(--gray-bg)}
+.adm-nm.on{background:#EFF6FF;color:#1D4ED8}
+.adm-nav-n{font-size:0.72rem;color:var(--gray);font-weight:700;text-transform:uppercase;letter-spacing:0.05em;padding:6px 12px 8px}
+.adm-det{min-width:0;display:flex;flex-direction:column;gap:16px}
+.adm-v{display:flex;flex-direction:column;gap:16px}
+.adm-v-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.adm-v-nombre{font-family:'Playfair Display',Georgia,serif;font-size:1.35rem;font-weight:700;color:var(--navy);line-height:1.2}
+.adm-v-datos{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 18px}
+.adm-v-dato .k{font-size:0.7rem;font-weight:800;color:#64748B;text-transform:uppercase;letter-spacing:0.05em}
+.adm-v-dato .v{font-size:0.9rem;color:var(--text);margin-top:2px;word-break:break-word}
+.adm-v-sec{border-top:1px solid var(--gray-light);padding-top:12px}
+.adm-v-sec h4{margin:0 0 6px;font-size:0.8rem;font-weight:800;color:var(--navy);text-transform:uppercase;letter-spacing:0.05em}
+.adm-v-txt{font-size:0.88rem;color:var(--text);line-height:1.55;white-space:pre-wrap}
+.adm-v-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.adm-v-alert{background:#FEF2F2;border:1px solid #FECACA;border-radius:12px;padding:12px 14px}
+.adm-v-alert h4{color:#991B1B}
+.adm-v-estado{display:flex;align-items:center;gap:8px}
+.adm-v-estado select{width:auto;padding:8px 12px;font-size:0.85rem}
+@media (max-width:880px){.adm-md{grid-template-columns:1fr}.adm-nav{position:static;max-height:240px}.adm-v-2{grid-template-columns:1fr}}
 @media (max-width:700px){.adm-grid,.adm-cargos,.adm-filtros{grid-template-columns:1fr}}
 </style>
 </head>
@@ -2046,86 +2069,91 @@ body.vig-pasado .page{margin-top:48px}
       <div id="adm-lote-rows" style="display:flex;flex-direction:column;gap:8px"></div>
     </div>
 
-    <div class="card form-section" id="adm-form-card" style="display:none">
-      <div class="serif" id="adm-form-titulo" style="font-size:1.1rem;color:var(--navy);font-weight:700">Nueva postulación</div>
-      <div class="adm-resumen" id="adm-resumen-ia" style="display:none"></div>
-      <div class="adm-ia" style="display:none">
-        <div class="adm-ia-t" id="adm-ia-t">✨ Sube el PDF y la ficha se llena sola</div>
-        <input type="file" id="adm-ia-files" accept="application/pdf,.pdf" multiple>
-        <div><button class="btn btn-primary" id="adm-ia-btn" onclick="admAnalizar()">Analizar con IA</button></div>
-        <div id="adm-ia-estado" style="font-size:0.84rem;color:var(--gray)"></div>
-      </div>
-
-      <div class="adm-sub">Datos del aspirante</div>
-      <div class="adm-grid">
-        <div class="field" style="grid-column:1/-1"><label class="lbl">Nombre completo *</label><input type="text" id="adm-nombre"></div>
-        <div class="field"><label class="lbl">Cédula</label><input type="text" id="adm-cedula" inputmode="numeric" placeholder="Solo números"></div>
-        <div class="field"><label class="lbl">Fecha de postulación</label><input type="date" id="adm-fecha"></div>
-        <div class="field"><label class="lbl">Teléfono</label><input type="text" id="adm-telefono" inputmode="tel"></div>
-        <div class="field"><label class="lbl">Correo</label><input type="email" id="adm-correo"></div>
-        <div class="field"><label class="lbl">Ciudad de residencia</label><input type="text" id="adm-ciudad" placeholder="Ej: Yopal"></div>
-        <div class="field"><label class="lbl">Enlace de Drive del formulario</label><input type="url" id="adm-enlace" placeholder="https://drive.google.com/..." oninput="adEnlace()">
-          <a id="adm-enlace-a" href="#" target="_blank" rel="noopener" style="display:none;font-size:0.8rem;margin-top:5px">Abrir enlace ↗</a></div>
-      </div>
-
-      <div class="adm-sub">Perfil</div>
-      <div class="adm-grid">
-        <div class="field"><label class="lbl">Título de pregrado</label><input type="text" id="adm-pregrado" placeholder="Ej: Lic. Educación Básica Primaria, U. Santo Tomás (2022)"></div>
-        <div class="field"><label class="lbl">Posgrado</label><input type="text" id="adm-posgrado" placeholder="Ninguno, en curso o título y año"></div>
-        <div class="field"><label class="lbl">Perfil o área</label><select id="adm-perfil" onchange="adOtro()"></select>
-          <input type="text" id="adm-perfil-otro" placeholder="¿Cuál?" style="display:none;margin-top:8px"></div>
-        <div class="field"><label class="lbl">Valoración</label><select id="adm-valoracion"></select></div>
-        <div class="field" style="grid-column:1/-1"><label class="lbl">Cargos para los que podría servir</label>
-          <div class="adm-cargos" id="adm-cargos"></div>
-          <input type="text" id="adm-cargo-otro" placeholder="Otro cargo (opcional)" style="margin-top:8px"></div>
-      </div>
-
-      <div class="adm-sub">Revisión</div>
-      <div class="adm-grid">
-        <div class="field"><label class="lbl">Estado</label><select id="adm-estado"></select></div>
-        <div class="field"><label class="lbl">Consulta Ley 1918</label><select id="adm-ley"></select></div>
-        <div class="field"><label class="lbl">Fecha de los antecedentes</label><input type="date" id="adm-antec"></div>
-        <div class="field"><label class="lbl">Experiencia certificada en primaria</label><input type="text" id="adm-exp-prim" placeholder="Ej: 2 años, grado 2.°, colegio oficial"></div>
-        <div class="field" style="grid-column:1/-1"><label class="lbl">Experiencia total</label><textarea id="adm-exp-total" style="min-height:70px" placeholder="Certificada y sin soporte"></textarea></div>
-        <div class="field" style="grid-column:1/-1"><label class="lbl">Alertas de documentación</label><textarea id="adm-alertas" style="min-height:70px" placeholder="Cédula que no coincide, certificados faltantes, inconsistencias..."></textarea></div>
-        <div class="field"><label class="lbl">Pros</label><textarea id="adm-pros"></textarea></div>
-        <div class="field"><label class="lbl">Contras</label><textarea id="adm-contras"></textarea></div>
-        <div class="field"><label class="lbl">Qué pedirle</label><textarea id="adm-pedir" style="min-height:70px"></textarea></div>
-        <div class="field"><label class="lbl">Preguntas para entrevista</label><textarea id="adm-preguntas" style="min-height:70px"></textarea></div>
-        <div class="field" style="grid-column:1/-1"><label class="lbl">Observaciones</label><textarea id="adm-obs" style="min-height:70px"></textarea></div>
-      </div>
-
-      <div class="adm-sub">Documentos (PDF)</div>
-      <div id="adm-archivos" style="display:flex;flex-direction:column;gap:8px"></div>
-      <div class="field"><label class="lbl">Agregar PDF (hoja de vida, certificados, antecedentes)</label>
-        <input type="file" id="adm-files" accept="application/pdf,.pdf" multiple>
-        <div style="font-size:0.76rem;color:var(--gray);margin-top:5px">Puedes subir el PDF completo tal como lo descargaste. Máximo 20 MB por archivo.</div></div>
-
-      <div id="adm-seg-wrap" style="display:none;flex-direction:column;gap:10px">
-        <div class="adm-sub">Seguimiento</div>
-        <div style="display:flex;gap:8px;align-items:flex-start">
-          <textarea id="adm-nota" style="min-height:52px" placeholder="Nota de entrevista, llamada, documentos recibidos..."></textarea>
-          <button class="btn btn-ghost adm-mini" onclick="adAgregarNota()" style="white-space:nowrap">Agregar nota</button>
-        </div>
-        <div id="adm-notas" style="display:flex;flex-direction:column;gap:8px"></div>
-      </div>
-
-      <div class="ferr" id="adm-err"></div>
-      <div id="adm-progreso" style="font-size:0.82rem;color:var(--gray)"></div>
-      <div class="btn-row">
-        <button class="btn btn-primary" id="adm-guardar-btn" onclick="adGuardar()">Guardar</button>
-        <button class="btn btn-ghost" onclick="adCerrarForm()">Cerrar</button>
-        <button class="btn btn-danger" id="adm-eliminar-btn" onclick="adEliminar()" style="display:none">Eliminar aspirante</button>
-      </div>
-    </div>
-
     <div class="adm-tiles" id="adm-tiles"></div>
     <div class="adm-filtros">
       <input type="text" id="adm-q" placeholder="Buscar por nombre, cédula o título..." oninput="adRender()">
       <select id="adm-f-perfil" onchange="adRender()"></select>
       <select id="adm-f-valor" onchange="adRender()"></select>
     </div>
-    <div class="adm-lista" id="adm-lista"><div class="empty"><p>Cargando...</p></div></div>
+    <div class="adm-md">
+      <div class="adm-nav" id="adm-lista"><div class="empty"><p>Cargando...</p></div></div>
+      <div class="adm-det">
+        <div id="adm-vista"></div>
+        <div class="card form-section" id="adm-form-card" style="display:none">
+          <div class="serif" id="adm-form-titulo" style="font-size:1.1rem;color:var(--navy);font-weight:700">Nueva postulación</div>
+          <div class="adm-resumen" id="adm-resumen-ia" style="display:none"></div>
+          <div class="adm-ia" style="display:none">
+            <div class="adm-ia-t" id="adm-ia-t">✨ Sube el PDF y la ficha se llena sola</div>
+            <input type="file" id="adm-ia-files" accept="application/pdf,.pdf" multiple>
+            <div><button class="btn btn-primary" id="adm-ia-btn" onclick="admAnalizar()">Analizar con IA</button></div>
+            <div id="adm-ia-estado" style="font-size:0.84rem;color:var(--gray)"></div>
+          </div>
+
+          <div class="adm-sub">Datos del aspirante</div>
+          <div class="adm-grid">
+            <div class="field" style="grid-column:1/-1"><label class="lbl">Nombre completo *</label><input type="text" id="adm-nombre"></div>
+            <div class="field"><label class="lbl">Cédula</label><input type="text" id="adm-cedula" inputmode="numeric" placeholder="Solo números"></div>
+            <div class="field"><label class="lbl">Fecha de postulación</label><input type="date" id="adm-fecha"></div>
+            <div class="field"><label class="lbl">Teléfono</label><input type="text" id="adm-telefono" inputmode="tel"></div>
+            <div class="field"><label class="lbl">Correo</label><input type="email" id="adm-correo"></div>
+            <div class="field"><label class="lbl">Ciudad de residencia</label><input type="text" id="adm-ciudad" placeholder="Ej: Yopal"></div>
+            <div class="field"><label class="lbl">Enlace de Drive del formulario</label><input type="url" id="adm-enlace" placeholder="https://drive.google.com/..." oninput="adEnlace()">
+              <a id="adm-enlace-a" href="#" target="_blank" rel="noopener" style="display:none;font-size:0.8rem;margin-top:5px">Abrir enlace ↗</a></div>
+          </div>
+
+          <div class="adm-sub">Perfil</div>
+          <div class="adm-grid">
+            <div class="field"><label class="lbl">Título de pregrado</label><input type="text" id="adm-pregrado" placeholder="Ej: Lic. Educación Básica Primaria, U. Santo Tomás (2022)"></div>
+            <div class="field"><label class="lbl">Posgrado</label><input type="text" id="adm-posgrado" placeholder="Ninguno, en curso o título y año"></div>
+            <div class="field"><label class="lbl">Perfil o área</label><select id="adm-perfil" onchange="adOtro()"></select>
+              <input type="text" id="adm-perfil-otro" placeholder="¿Cuál?" style="display:none;margin-top:8px"></div>
+            <div class="field"><label class="lbl">Valoración</label><select id="adm-valoracion"></select></div>
+            <div class="field" style="grid-column:1/-1"><label class="lbl">Cargos para los que podría servir</label>
+              <div class="adm-cargos" id="adm-cargos"></div>
+              <input type="text" id="adm-cargo-otro" placeholder="Otro cargo (opcional)" style="margin-top:8px"></div>
+          </div>
+
+          <div class="adm-sub">Revisión</div>
+          <div class="adm-grid">
+            <div class="field"><label class="lbl">Estado</label><select id="adm-estado"></select></div>
+            <div class="field"><label class="lbl">Consulta Ley 1918</label><select id="adm-ley"></select></div>
+            <div class="field"><label class="lbl">Fecha de los antecedentes</label><input type="date" id="adm-antec"></div>
+            <div class="field"><label class="lbl">Experiencia certificada en primaria</label><input type="text" id="adm-exp-prim" placeholder="Ej: 2 años, grado 2.°, colegio oficial"></div>
+            <div class="field" style="grid-column:1/-1"><label class="lbl">Experiencia total</label><textarea id="adm-exp-total" style="min-height:70px" placeholder="Certificada y sin soporte"></textarea></div>
+            <div class="field" style="grid-column:1/-1"><label class="lbl">Alertas de documentación</label><textarea id="adm-alertas" style="min-height:70px" placeholder="Cédula que no coincide, certificados faltantes, inconsistencias..."></textarea></div>
+            <div class="field"><label class="lbl">Pros</label><textarea id="adm-pros"></textarea></div>
+            <div class="field"><label class="lbl">Contras</label><textarea id="adm-contras"></textarea></div>
+            <div class="field"><label class="lbl">Qué pedirle</label><textarea id="adm-pedir" style="min-height:70px"></textarea></div>
+            <div class="field"><label class="lbl">Preguntas para entrevista</label><textarea id="adm-preguntas" style="min-height:70px"></textarea></div>
+            <div class="field" style="grid-column:1/-1"><label class="lbl">Observaciones</label><textarea id="adm-obs" style="min-height:70px"></textarea></div>
+          </div>
+
+          <div class="adm-sub">Documentos (PDF)</div>
+          <div id="adm-archivos" style="display:flex;flex-direction:column;gap:8px"></div>
+          <div class="field"><label class="lbl">Agregar PDF (hoja de vida, certificados, antecedentes)</label>
+            <input type="file" id="adm-files" accept="application/pdf,.pdf" multiple>
+            <div style="font-size:0.76rem;color:var(--gray);margin-top:5px">Puedes subir el PDF completo tal como lo descargaste. Máximo 20 MB por archivo.</div></div>
+
+          <div id="adm-seg-wrap" style="display:none;flex-direction:column;gap:10px">
+            <div class="adm-sub">Seguimiento</div>
+            <div style="display:flex;gap:8px;align-items:flex-start">
+              <textarea id="adm-nota" style="min-height:52px" placeholder="Nota de entrevista, llamada, documentos recibidos..."></textarea>
+              <button class="btn btn-ghost adm-mini" onclick="adAgregarNota()" style="white-space:nowrap">Agregar nota</button>
+            </div>
+            <div id="adm-notas" style="display:flex;flex-direction:column;gap:8px"></div>
+          </div>
+
+          <div class="ferr" id="adm-err"></div>
+          <div id="adm-progreso" style="font-size:0.82rem;color:var(--gray)"></div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="adm-guardar-btn" onclick="adGuardar()">Guardar</button>
+            <button class="btn btn-ghost" onclick="adCerrarForm()">Cancelar</button>
+            <button class="btn btn-danger" id="adm-eliminar-btn" onclick="adEliminar()" style="display:none">Eliminar aspirante</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
   </div>
 </div>
 
@@ -13157,22 +13185,16 @@ function adRender() {
     return true;
   });
   var el = document.getElementById('adm-lista');
-  if (!adRows.length) { el.innerHTML = '<div class="empty"><div class="empty-icon">🧑‍🏫</div><p>Aún no hay aspirantes. Usa «Nueva postulación» para cargar la primera hoja de vida.</p></div>'; return; }
-  if (!lista.length) { el.innerHTML = '<div class="empty"><p>Ningún aspirante coincide con los filtros.</p></div>'; return; }
-  el.innerHTML = lista.map(function(a) {
-    var meta = [a.cedula ? 'C.C. ' + a.cedula : '', a.perfil, a.ciudad, a.fecha_postulacion ? 'Postuló ' + adFecha(a.fecha_postulacion) : ''].filter(Boolean).join(' · ');
-    var cargos = (a.posibles_cargos || []).length ? '<div class="adm-meta">Podría servir para: ' + escInf(a.posibles_cargos.join(', ')) + '</div>' : '';
-    var tags = adTagEstado(a.estado) +
-      (a.valoracion && a.valoracion !== 'Sin valorar' ? adTag('Valoración: ' + a.valoracion, '#E0F2FE', '#075985') : '') +
-      adAlertasAuto(a).map(function(t) { return adTag(t[0], t[1], t[2]); }).join('');
-    return '<div class="adm-row" onclick=\'adAbrir(' + JSON.stringify(a.id) + ')\'><div style="min-width:0;flex:1">' +
-      '<div class="adm-nombre">' + escInf(a.nombre) + '</div>' +
-      '<div class="adm-meta">' + escInf(meta) + '</div>' +
-      (a.titulo_pregrado ? '<div class="adm-meta">' + escInf(a.titulo_pregrado) + '</div>' : '') + cargos +
-      (a.analisis && a.analisis.resumen ? '<div class="adm-meta" style="color:var(--text);margin-top:5px">' + escInf(a.analisis.resumen) + '</div>' : '') +
-      '<div class="adm-tags">' + tags + '</div></div>' +
-      '<div class="adm-meta" style="white-space:nowrap">📎 ' + adNumArchivos(a) + '</div></div>';
+  if (!adRows.length) { el.innerHTML = '<div class="empty"><p>Aún no hay aspirantes.</p></div>'; if (!adModoForm) document.getElementById('adm-vista').innerHTML = '<div class="card"><div class="empty"><div class="empty-icon">🧑‍🏫</div><p>Usa «Importar análisis de Claude» para cargar las primeras hojas de vida.</p></div></div>'; return; }
+  if (!lista.length) { el.innerHTML = '<div class="empty"><p>Ningún aspirante coincide con los filtros.</p></div>'; if (!adModoForm) document.getElementById('adm-vista').innerHTML = ''; return; }
+  if (!adSelId || !lista.some(function(x) { return x.id === adSelId; })) {
+    if (!adModoForm) adSelId = lista[0].id;
+  }
+  el.innerHTML = '<div class="adm-nav-n">' + lista.length + ' aspirante(s)</div>' + lista.map(function(a) {
+    var c = AD_ESTADO_COLOR[a.estado] || ['#F1F5F9', '#334155'];
+    return '<button class="adm-nm' + (a.id === adSelId ? ' on' : '') + '" style="border-left-color:' + c[1] + '" title="' + escInf(a.estado) + '" onclick=\'adAbrir(' + JSON.stringify(a.id) + ')\'>' + escInf(a.nombre) + '</button>';
   }).join('');
+  if (!adModoForm) adVista();
 }
 
 function adOtro() {
@@ -13216,7 +13238,9 @@ function adLlenarForm(a) {
   adOtro(); adEnlace();
 }
 function adNuevo() {
-  admDescartarPend(); admAnalisis = null; admPintarResumen(null);
+  admDescartarPend();
+  if (adSelId) adSelPrev = adSelId;
+  adModoForm = true; adSelId = null; document.getElementById('adm-vista').innerHTML = ''; admAnalisis = null; admPintarResumen(null);
   document.getElementById('adm-ia-t').textContent = '✨ Sube el PDF y la ficha se llena sola';
   adEditId = null; adEditEstado = null; adArchivos = [];
   adLlenarForm(null);
@@ -13227,11 +13251,105 @@ function adNuevo() {
   document.getElementById('adm-form-card').style.display = 'flex';
   document.getElementById('adm-form-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
   setTimeout(function() { document.getElementById('adm-nombre').focus(); }, 300);
+  adRender();
 }
+var adSelId = null, adModoForm = false, adSelPrev = null;
 function adAbrir(id) {
+  if (adModoForm && !adEditId) admDescartarPend();
+  adModoForm = false; adEditId = null; adEditEstado = null;
+  document.getElementById('adm-form-card').style.display = 'none';
+  adSelId = id;
+  adRender();
+  if (window.innerWidth <= 880) document.getElementById('adm-vista').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function adDato(k, v) { return v ? '<div class="adm-v-dato"><div class="k">' + escInf(k) + '</div><div class="v">' + escInf(v) + '</div></div>' : ''; }
+function adSec(t, v, cls) { return v ? '<div class="adm-v-sec' + (cls ? ' ' + cls : '') + '"><h4>' + escInf(t) + '</h4><div class="adm-v-txt">' + escInf(v) + '</div></div>' : ''; }
+function adVista() {
+  var box = document.getElementById('adm-vista');
+  var a = adRows.find(function(x) { return x.id === adSelId; });
+  if (!a) { box.innerHTML = ''; return; }
+  var an = a.analisis || {};
+  var tags = (a.valoracion && a.valoracion !== 'Sin valorar' ? adTag('Valoración: ' + a.valoracion, '#E0F2FE', '#075985') : '') +
+    adAlertasAuto(a).map(function(t) { return adTag(t[0], t[1], t[2]); }).join('');
+  var estados = AD_ESTADOS.map(function(e) { return '<option' + (e === a.estado ? ' selected' : '') + '>' + escInf(e) + '</option>'; }).join('');
+  box.innerHTML = '<div class="card adm-v">' +
+    '<div class="adm-v-h"><div><div class="adm-v-nombre">' + escInf(a.nombre) + '</div>' +
+      '<div class="adm-tags">' + tags + '</div></div>' +
+      '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div class="adm-v-estado"><select onchange=\'adCambiarEstado(' + JSON.stringify(a.id) + ', this.value)\'>' + estados + '</select></div>' +
+      '<button class="btn btn-ghost adm-mini" onclick=\'adEditar(' + JSON.stringify(a.id) + ')\'>✏️ Editar</button></div></div>' +
+    (an.resumen ? '<div class="adm-resumen"><b>Resumen:</b> ' + escInf(an.resumen) + '</div>' : '') +
+    '<div class="adm-v-datos">' +
+      adDato('Cédula', a.cedula) + adDato('Teléfono', a.telefono) + adDato('Correo', a.correo) + adDato('Ciudad', a.ciudad) +
+      adDato('Fecha de postulación', adFecha(a.fecha_postulacion)) + adDato('Perfil', a.perfil) +
+      adDato('Consulta Ley 1918', a.ley1918) + adDato('Antecedentes', adFecha(a.antecedentes_fecha)) +
+    '</div>' +
+    (a.enlace_drive ? '<div style="font-size:0.85rem"><a href="' + escInf(a.enlace_drive) + '" target="_blank" rel="noopener">Abrir enlace de Drive ↗</a></div>' : '') +
+    adSec('Formación', [a.titulo_pregrado, a.posgrado ? 'Posgrado: ' + a.posgrado : ''].filter(Boolean).join('\n')) +
+    adSec('Cargos para los que podría servir', (a.posibles_cargos || []).join(' · ')) +
+    adSec('Experiencia en primaria', a.experiencia_primaria) +
+    adSec('Experiencia', a.experiencia_total) +
+    adSec('Alertas de documentación', a.alertas, 'adm-v-alert') +
+    ((a.pros || a.contras) ? '<div class="adm-v-2">' + adSec('Pros', a.pros) + adSec('Contras', a.contras) + '</div>' : '') +
+    adSec('Qué pedirle', a.que_pedir) +
+    adSec('Preguntas para la entrevista', a.preguntas) +
+    adSec('Observaciones', a.observaciones) +
+    '<div class="adm-v-sec"><h4>Documentos</h4><div id="adm-v-arch" style="display:flex;flex-direction:column;gap:8px"><div class="adm-meta">Cargando...</div></div></div>' +
+    '<div class="adm-v-sec"><h4>Seguimiento</h4><div style="display:flex;gap:8px;align-items:flex-start;margin-bottom:10px">' +
+      '<textarea id="adm-v-nota" style="min-height:48px" placeholder="Nota de entrevista, llamada, documentos recibidos..."></textarea>' +
+      '<button class="btn btn-ghost adm-mini" style="white-space:nowrap" onclick=\'adVistaNota(' + JSON.stringify(a.id) + ')\'>Agregar nota</button></div>' +
+      '<div id="adm-v-notas" style="display:flex;flex-direction:column;gap:8px"></div></div>' +
+  '</div>';
+  adVistaDocs(a.id); adVistaNotas(a.id);
+}
+function adVistaDocs(id) {
+  sbAdm.from('aspirantes_archivos').select('*').eq('aspirante_id', id).order('created_at').then(function(res) {
+    var el = document.getElementById('adm-v-arch');
+    if (!el || id !== adSelId) return;
+    var rows = res.data || [];
+    el.innerHTML = rows.length ? rows.map(function(f) {
+      return '<div class="adm-arch"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis">📄 ' + escInf(f.nombre_archivo || f.ruta) + '</span>' +
+        '<button class="btn btn-ghost" onclick=\'adVerArchivo(' + JSON.stringify(f.ruta) + ')\'>Ver</button></div>';
+    }).join('') : '<div class="adm-meta">Sin PDF. Agrégalos con «Editar».</div>';
+  });
+}
+function adVistaNotas(id) {
+  sbAdm.from('aspirantes_notas').select('*').eq('aspirante_id', id).order('fecha', { ascending: false }).then(function(res) {
+    var el = document.getElementById('adm-v-notas');
+    if (!el || id !== adSelId) return;
+    var rows = res.data || [];
+    el.innerHTML = rows.length ? rows.map(function(n) {
+      var f = new Date(n.fecha).toLocaleString('es-CO', { timeZone: 'America/Bogota', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      return '<div class="adm-nota' + (n.tipo === 'Estado' ? ' estado' : '') + '"><div class="adm-nota-f">' + escInf(f) + '</div>' + escInf(n.texto) + '</div>';
+    }).join('') : '<div class="adm-meta">Sin notas todavía.</div>';
+  });
+}
+function adVistaNota(id) {
+  var t = document.getElementById('adm-v-nota').value.trim();
+  if (!t) return;
+  sbAdm.from('aspirantes_notas').insert({ aspirante_id: id, tipo: 'Nota', texto: t }).then(function(res) {
+    if (res.error) { toast('No se pudo guardar la nota', 'red'); return; }
+    document.getElementById('adm-v-nota').value = '';
+    adVistaNotas(id);
+  });
+}
+function adCambiarEstado(id, nuevo) {
+  var a = adRows.find(function(x) { return x.id === id; });
+  if (!a || a.estado === nuevo) return;
+  var antes = a.estado;
+  sbAdm.from('aspirantes').update({ estado: nuevo, updated_at: new Date().toISOString() }).eq('id', id).then(function(res) {
+    if (res.error) { toast('No se pudo cambiar el estado', 'red'); adVista(); return; }
+    return sbAdm.from('aspirantes_notas').insert({ aspirante_id: id, tipo: 'Estado', texto: 'Cambio de estado: ' + antes + ' → ' + nuevo + '.' }).then(function() {
+      toast('Estado: ' + nuevo, 'green');
+      return adCargar();
+    });
+  });
+}
+function adEditar(id) {
   var a = adRows.find(function(x) { return x.id === id; });
   if (!a) return;
   admDescartarPend();
+  adModoForm = true; adSelId = id;
+  document.getElementById('adm-vista').innerHTML = '';
   adEditId = id; adEditEstado = a.estado;
   adLlenarForm(a);
   admAnalisis = a.analisis || null; admPintarResumen(admAnalisis);
@@ -13242,11 +13360,14 @@ function adAbrir(id) {
   document.getElementById('adm-form-card').style.display = 'flex';
   document.getElementById('adm-form-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
   adCargarArchivos(); adCargarNotas();
+  adRender();
 }
 function adCerrarForm() {
   if (!adEditId) admDescartarPend();
-  adEditId = null; adEditEstado = null;
+  adEditId = null; adEditEstado = null; adModoForm = false;
+  if (!adSelId && adSelPrev) { adSelId = adSelPrev; adSelPrev = null; }
   document.getElementById('adm-form-card').style.display = 'none';
+  if (document.getElementById('adm-lista')) adRender();
 }
 
 function adLeerForm() {
@@ -13712,7 +13833,7 @@ function adEliminar() {
       loading(false);
       if (res && res.error) { toast('No se pudo eliminar', 'red'); return; }
       toast('Aspirante eliminado', 'green');
-      adCerrarForm(); adCargar();
+      adSelId = null; adCerrarForm(); adCargar();
     });
   });
 }
