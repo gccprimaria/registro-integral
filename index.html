@@ -14016,13 +14016,29 @@ function admGuardarPaso(id, paso) {
       else toast('No se pudo guardar: ' + adErr(res.error), 'red');
       return;
     }
-    var notas = [{ aspirante_id: id, tipo: 'Nota', texto: nota }];
-    if (antes !== estado) notas.push({ aspirante_id: id, tipo: 'Estado', texto: 'Cambio de estado: ' + antes + ' → ' + estado + '.' });
-    return sbAdm.from('aspirantes_notas').insert(notas).then(function() {
-      loading(false);
-      toast('Guardado', 'green');
-      return adCargar();
-    });
+    // Cada paso (entrevista, pruebas, decisión) tiene una sola nota en el seguimiento:
+    // si ya existe se actualiza (y se borran repeticiones viejas); si no, se crea.
+    var prefijo = { entrevista: 'Entrevista:', psicotecnicas: 'Pruebas psicotécnicas', decision: 'Decisión:' }[paso];
+    return sbAdm.from('aspirantes_notas').select('id,texto,fecha').eq('aspirante_id', id).eq('tipo', 'Nota')
+      .like('texto', prefijo + '%').order('fecha', { ascending: false }).then(function(q) {
+        var previas = (q && q.data) || [];
+        var ops = [];
+        if (previas.length) {
+          ops.push(sbAdm.from('aspirantes_notas').update({ texto: nota, fecha: new Date().toISOString() }).eq('id', previas[0].id));
+          var sobran = previas.slice(1).map(function(n) { return n.id; });
+          if (sobran.length) ops.push(sbAdm.from('aspirantes_notas').delete().in('id', sobran));
+        } else {
+          ops.push(sbAdm.from('aspirantes_notas').insert({ aspirante_id: id, tipo: 'Nota', texto: nota }));
+        }
+        if (antes !== estado) ops.push(sbAdm.from('aspirantes_notas').insert({ aspirante_id: id, tipo: 'Estado', texto: 'Cambio de estado: ' + antes + ' → ' + estado + '.' }));
+        return Promise.all(ops);
+      }).then(function(rs) {
+        var err = (rs || []).find(function(r) { return r && r.error; });
+        loading(false);
+        if (err) toast('Se guardó el paso, pero no se pudo actualizar el seguimiento', 'red');
+        else toast('Guardado', 'green');
+        return adCargar();
+      });
   });
 }
 
