@@ -240,6 +240,12 @@ body.docente-mode #admin-app > nav,
 body.docente-mode #admin-app > .page{display:none !important;}
 body.form-publico-mode #admin-app{display:none !important;}
 body.admin-locked #admin-app{display:none !important;}
+/* Enlace /admisiones: solo la consola de admision docente, sin menu ni otras secciones */
+body.admision-mode #admin-app > nav,
+body.admision-mode #admin-app > .page:not(#page-admision),
+body.admision-mode #vig-banner{display:none !important;}
+body.admision-mode #page-admision{display:flex !important;margin:0 auto;max-width:1280px;}
+body.admision-mode .adm-solo-admin{display:none !important;}
 .form-publico-screen{display:none;min-height:100vh;align-items:flex-start;justify-content:center;background:var(--bg);font-family:'DM Sans',sans-serif;padding:40px 16px;}
 .form-publico-screen.open{display:flex;}
 .form-publico-card{background:#fff;border-radius:16px;padding:30px 26px;max-width:460px;width:100%;box-shadow:0 4px 24px rgba(15,41,66,0.12);}
@@ -353,6 +359,91 @@ body.vig-pasado .page{margin-top:48px}
 .vig-dato{background:var(--gray-bg);border-radius:10px;padding:8px 14px;font-size:0.78rem;color:var(--gray);font-weight:600}
 .vig-dato b{display:block;font-size:1.2rem;color:var(--navy)}
 @media print{#vig-banner{display:none !important}}
+/* ===== ADMISION DOCENTE ===== */
+.adm-top{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.adm-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.adm-tile{border:1.5px solid var(--gray-light);background:#fff;border-radius:13px;padding:10px 14px;text-align:left;cursor:pointer;font-family:'DM Sans',sans-serif}
+.adm-tile.on{border-color:var(--blue);box-shadow:0 0 0 3px rgba(59,130,246,0.15)}
+.adm-tile-n{font-size:1.5rem;font-weight:800;color:var(--navy);line-height:1.1}
+.adm-tile-l{font-size:0.75rem;font-weight:600;color:var(--gray);margin-top:2px}
+.adm-filtros{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px}
+.adm-sedes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.adm-sede{border-radius:12px;padding:10px 14px;border:1px solid var(--gray-light)}
+.adm-sede .t{font-size:0.72rem;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;opacity:0.85}
+.adm-sede .n{font-weight:800;font-size:0.95rem;margin-top:2px}
+.adm-sede .m{font-size:0.82rem;line-height:1.45;margin-top:4px;color:var(--text)}
+.adm-sede.ok{background:#F0FDF4;border-color:#BBF7D0;color:#166534}
+.adm-sede.res{background:#FFFBEB;border-color:#FDE68A;color:#92400E}
+.adm-sede.no{background:#FEF2F2;border-color:#FECACA;color:#991B1B}
+.adm-sede.nd{background:var(--gray-bg);color:var(--gray)}
+.adm-proc{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.adm-paso{border:1px solid var(--gray-light);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;background:#fff}
+.adm-paso.hecho{border-color:#BBF7D0;background:#F7FEF9}
+.adm-paso.alerta{border-color:#FECACA;background:#FFF8F8}
+.adm-paso-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.adm-paso-t{font-weight:800;color:var(--navy);font-size:0.88rem}
+.adm-paso-e{font-size:0.75rem;font-weight:700;color:var(--gray)}
+.adm-paso input,.adm-paso select,.adm-paso textarea{padding:8px 10px;font-size:0.85rem}
+.adm-paso textarea{min-height:58px}
+.adm-paso .fila{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.adm-paso label{font-size:0.7rem;font-weight:800;color:#64748B;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:3px;display:block}
+.adm-paso .btn{padding:8px 12px;font-size:0.82rem}
+@media (max-width:1100px){.adm-proc{grid-template-columns:1fr}}
+.adm-sede-f{display:grid;grid-template-columns:150px 170px 1fr;gap:10px;align-items:center}
+.adm-sede-f b{font-size:0.85rem;color:var(--navy)}
+@media (max-width:880px){.adm-sedes{grid-template-columns:1fr}.adm-sede-f{grid-template-columns:1fr}}
+.adm-lista{display:flex;flex-direction:column;gap:10px}
+.adm-row{background:#fff;border:1px solid var(--gray-light);border-radius:13px;padding:14px 18px;cursor:pointer;display:flex;gap:14px;justify-content:space-between;align-items:flex-start}
+.adm-row:hover{border-color:var(--blue)}
+.adm-nombre{font-weight:700;color:var(--navy);font-size:0.97rem}
+.adm-meta{font-size:0.8rem;color:var(--gray);margin-top:3px}
+.adm-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.adm-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.adm-sub{font-size:0.82rem;font-weight:800;color:var(--navy);text-transform:uppercase;letter-spacing:0.05em;border-bottom:2px solid var(--gray-light);padding-bottom:6px;margin-top:6px}
+.adm-cargos{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}
+.adm-cargos label{display:flex;align-items:center;gap:8px;font-size:0.88rem;color:var(--text);cursor:pointer}
+.adm-cargos input[type=checkbox]{width:17px;height:17px;padding:0;margin:0;flex-shrink:0;appearance:auto;-webkit-appearance:checkbox;accent-color:#3B82F6}
+.adm-arch{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--gray-light);border-radius:10px;font-size:0.86rem}
+.adm-arch button,.adm-mini{padding:6px 12px;font-size:0.78rem;border-radius:9px}
+.adm-nota{border-left:3px solid var(--blue);background:var(--gray-bg);border-radius:8px;padding:8px 12px;font-size:0.86rem;white-space:pre-wrap}
+.adm-nota.estado{border-left-color:var(--amber)}
+.adm-nota-f{font-size:0.72rem;color:var(--gray);margin-bottom:3px;font-weight:700}
+.adm-ia{background:linear-gradient(135deg,#EFF6FF,#F5F3FF);border:1.5px dashed #93C5FD;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.adm-ia-t{font-weight:800;color:var(--navy);font-size:0.95rem}
+.adm-resumen{background:#F0FDF4;border-left:4px solid #16A34A;border-radius:10px;padding:10px 14px;font-size:0.88rem;color:var(--text);line-height:1.5}
+.adm-md{display:grid;grid-template-columns:270px 1fr;gap:16px;align-items:start}
+.adm-nav{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto;background:#fff;border:1px solid var(--gray-light);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:2px}
+.adm-nav .empty{padding:24px 10px}
+.adm-nm{display:block;width:100%;text-align:left;background:transparent;border:none;border-left:4px solid transparent;border-radius:9px;padding:10px 12px;font-family:'DM Sans',sans-serif;font-size:0.9rem;font-weight:600;color:var(--navy);cursor:pointer;line-height:1.3}
+.adm-nm:hover{background:var(--gray-bg)}
+.adm-nm.on{background:#EFF6FF;color:#1D4ED8}
+.adm-av{flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;overflow:hidden;background:#E2E8F0;color:#475569;font-weight:700;font-family:'DM Sans',sans-serif}
+.adm-av img{width:100%;height:100%;object-fit:cover;display:block}
+.adm-av.s{width:32px;height:32px;font-size:0.72rem}
+.adm-av.l{width:88px;height:88px;font-size:1.6rem;border:3px solid #fff;box-shadow:0 2px 8px rgba(15,41,66,0.18)}
+.adm-nm{display:flex;align-items:center;gap:10px}
+.adm-fotobox{position:relative;flex:none;cursor:pointer;background:none;border:none;padding:0}
+.adm-fotobox .cam{position:absolute;right:-2px;bottom:-2px;width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-size:0.85rem;border:2px solid #fff}
+.adm-foto-ayuda{font-size:0.72rem;color:var(--gray);margin-top:6px;max-width:260px}
+.adm-foto-ayuda button{background:none;border:none;color:#B91C1C;font-size:0.72rem;cursor:pointer;padding:0;text-decoration:underline}
+.adm-nav-n{font-size:0.72rem;color:var(--gray);font-weight:700;text-transform:uppercase;letter-spacing:0.05em;padding:6px 12px 8px}
+.adm-det{min-width:0;display:flex;flex-direction:column;gap:16px}
+.adm-v{display:flex;flex-direction:column;gap:16px}
+.adm-v-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.adm-v-nombre{font-family:'Playfair Display',Georgia,serif;font-size:1.35rem;font-weight:700;color:var(--navy);line-height:1.2}
+.adm-v-datos{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 18px}
+.adm-v-dato .k{font-size:0.7rem;font-weight:800;color:#64748B;text-transform:uppercase;letter-spacing:0.05em}
+.adm-v-dato .v{font-size:0.9rem;color:var(--text);margin-top:2px;word-break:break-word}
+.adm-v-sec{border-top:1px solid var(--gray-light);padding-top:12px}
+.adm-v-sec h4{margin:0 0 6px;font-size:0.8rem;font-weight:800;color:var(--navy);text-transform:uppercase;letter-spacing:0.05em}
+.adm-v-txt{font-size:0.88rem;color:var(--text);line-height:1.55;white-space:pre-wrap}
+.adm-v-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.adm-v-alert{background:#FEF2F2;border:1px solid #FECACA;border-radius:12px;padding:12px 14px}
+.adm-v-alert h4{color:#991B1B}
+.adm-v-estado{display:flex;align-items:center;gap:8px}
+.adm-v-estado select{width:auto;padding:8px 12px;font-size:0.85rem}
+@media (max-width:880px){.adm-md{grid-template-columns:1fr}.adm-nav{position:static;max-height:240px}.adm-v-2{grid-template-columns:1fr}}
+@media (max-width:700px){.adm-grid,.adm-cargos,.adm-filtros{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -404,6 +495,8 @@ body.vig-pasado .page{margin-top:48px}
     <button class="nav-tab admin-only" onclick="showPage('acciones-grupo')">🛡️ Acciones del grupo</button>
     <button class="nav-tab admin-only" onclick="showPage('mantenimiento')">🔧 Mantenimiento</button>
     <button class="nav-tab" onclick="showPage('archivos-pdf')">📎 Archivos PDF</button>
+    <div class="side-group-label admin-only">Talento humano</div>
+    <button class="nav-tab admin-only" onclick="showPage('admision')">🧑‍🏫 Admisión docente</button>
     <div class="side-group-label">Sistema</div>
     <button class="nav-tab no-print" onclick="showPage('config')">⚙️ Config</button>
   </div>
@@ -1963,6 +2056,151 @@ body.vig-pasado .page{margin-top:48px}
       <div id="arch-bulk-resumen" style="font-size:0.85rem;color:var(--text);margin-bottom:8px"></div>
       <div id="arch-bulk-progress" style="font-size:0.82rem;color:var(--gray);margin-bottom:8px"></div>
       <button class="btn btn-primary" id="arch-bulk-btn" onclick="archBulkSubir()" style="width:100%;padding:14px">Subir los archivos listos</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADMISION DOCENTE -->
+<div class="page" id="page-admision">
+  <div>
+    <div class="serif" style="font-size:1.45rem;color:var(--navy);font-weight:700">Admisión docente</div>
+    <div style="font-size:0.85rem;color:var(--gray)">Banco de hojas de vida de aspirantes. Cada aspirante queda guardado con su perfil y los cargos para los que podría servir, aunque hoy no haya vacante.</div>
+  </div>
+
+  <div class="card form-section" id="adm-lock" style="display:none;max-width:440px">
+    <div class="serif" style="font-size:1.05rem;color:var(--navy);font-weight:700">🔒 Sección protegida</div>
+    <div style="font-size:0.85rem;color:var(--gray)">Aquí se guardan cédulas, antecedentes y datos personales de aspirantes. Ingresa la contraseña de la cuenta de admisiones.</div>
+    <div class="field"><label class="lbl">Contraseña de admisiones</label><input type="password" id="adm-pwd" onkeydown="if(event.key==='Enter')adLogin()"></div>
+    <div class="ferr" id="adm-login-err"></div>
+    <button class="btn btn-primary" onclick="adLogin()">Ingresar</button>
+  </div>
+
+  <div id="adm-main" style="display:none;flex-direction:column;gap:18px">
+    <div class="adm-top">
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="admImpAbrir()">📋 Importar análisis de Claude</button>
+        <button class="btn btn-ghost" onclick="adNuevo()">➕ Nueva postulación manual</button>
+      </div>
+      <input type="file" id="adm-lote-files" accept="application/pdf,.pdf" multiple style="display:none" onchange="admLote()">
+      <button class="btn btn-ghost adm-mini" onclick="adLogout()">Cerrar sesión de admisiones</button>
+    </div>
+
+    <div class="card form-section" id="adm-imp-card" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+        <div class="serif" style="font-size:1.1rem;color:var(--navy);font-weight:700">Importar análisis de Claude</div>
+        <button class="btn btn-ghost adm-mini" onclick="document.getElementById('adm-imp-card').style.display='none'">Cerrar</button>
+      </div>
+      <ol style="margin:0;padding-left:20px;font-size:0.86rem;color:var(--text);line-height:1.6">
+        <li>En un chat con Claude, adjunta los PDF de las hojas de vida y escribe: <b>«analiza estas hojas de vida para el registro integral»</b>.</li>
+        <li>Copia el bloque de código que Claude te entrega y pégalo aquí.</li>
+        <li>Elige los mismos PDF para que queden guardados con cada aspirante.</li>
+      </ol>
+      <div class="field"><label class="lbl">Análisis de Claude</label><textarea id="adm-imp-txt" style="min-height:140px;font-family:monospace;font-size:0.8rem" placeholder='[ { "nombre": "...", "cedula": "...", ... } ]'></textarea></div>
+      <div class="field"><label class="lbl">PDF de las hojas de vida (los mismos que analizó Claude)</label><input type="file" id="adm-imp-files" accept="application/pdf,.pdf" multiple></div>
+      <div class="ferr" id="adm-imp-err"></div>
+      <div><button class="btn btn-primary" id="adm-imp-btn" onclick="admImportar()">Importar</button></div>
+    </div>
+
+    <div class="card form-section" id="adm-lote-card" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+        <div class="adm-ia-t" id="adm-lote-titulo"></div>
+        <button class="btn btn-ghost adm-mini" onclick="document.getElementById('adm-lote-card').style.display='none'">Ocultar</button>
+      </div>
+      <div id="adm-lote-rows" style="display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+
+    <div class="adm-tiles" id="adm-tiles"></div>
+    <div class="adm-filtros">
+      <input type="text" id="adm-q" placeholder="Buscar por nombre, cédula o título..." oninput="adRender()">
+      <select id="adm-f-perfil" onchange="adRender()"></select>
+      <select id="adm-f-valor" onchange="adRender()"></select>
+      <select id="adm-f-sede" onchange="adRender()"><option value="">Todas las sedes</option><option value="preescolar">Apto para preescolar</option><option value="primaria">Apto para primaria</option><option value="bachillerato">Apto para bachillerato</option></select>
+    </div>
+    <div class="adm-md">
+      <div class="adm-nav" id="adm-lista"><div class="empty"><p>Cargando...</p></div></div>
+      <div class="adm-det">
+        <div id="adm-vista"></div>
+        <div class="card form-section" id="adm-form-card" style="display:none">
+          <div class="serif" id="adm-form-titulo" style="font-size:1.1rem;color:var(--navy);font-weight:700">Nueva postulación</div>
+          <div class="adm-resumen" id="adm-resumen-ia" style="display:none"></div>
+          <div class="adm-ia" style="display:none">
+            <div class="adm-ia-t" id="adm-ia-t">✨ Sube el PDF y la ficha se llena sola</div>
+            <input type="file" id="adm-ia-files" accept="application/pdf,.pdf" multiple>
+            <div><button class="btn btn-primary" id="adm-ia-btn" onclick="admAnalizar()">Analizar con IA</button></div>
+            <div id="adm-ia-estado" style="font-size:0.84rem;color:var(--gray)"></div>
+          </div>
+
+          <div class="adm-sub">Datos del aspirante</div>
+          <div class="adm-grid">
+            <div class="field" style="grid-column:1/-1"><label class="lbl">Nombre completo *</label><input type="text" id="adm-nombre"></div>
+            <div class="field"><label class="lbl">Cédula</label><input type="text" id="adm-cedula" inputmode="numeric" placeholder="Solo números"></div>
+            <div class="field"><label class="lbl">Fecha de postulación</label><input type="date" id="adm-fecha"></div>
+            <div class="field"><label class="lbl">Teléfono</label><input type="text" id="adm-telefono" inputmode="tel"></div>
+            <div class="field"><label class="lbl">Correo</label><input type="email" id="adm-correo"></div>
+            <div class="field"><label class="lbl">Ciudad de residencia</label><input type="text" id="adm-ciudad" placeholder="Ej: Yopal"></div>
+            <div class="field"><label class="lbl">Enlace de Drive del formulario</label><input type="url" id="adm-enlace" placeholder="https://drive.google.com/..." oninput="adEnlace()">
+              <a id="adm-enlace-a" href="#" target="_blank" rel="noopener" style="display:none;font-size:0.8rem;margin-top:5px">Abrir enlace ↗</a></div>
+          </div>
+
+          <div class="adm-sub">Perfil</div>
+          <div class="adm-grid">
+            <div class="field"><label class="lbl">Título de pregrado</label><input type="text" id="adm-pregrado" placeholder="Ej: Lic. Educación Básica Primaria, U. Santo Tomás (2022)"></div>
+            <div class="field"><label class="lbl">Posgrado</label><input type="text" id="adm-posgrado" placeholder="Ninguno, en curso o título y año"></div>
+            <div class="field"><label class="lbl">Perfil o área</label><select id="adm-perfil" onchange="adOtro()"></select>
+              <input type="text" id="adm-perfil-otro" placeholder="¿Cuál?" style="display:none;margin-top:8px"></div>
+            <div class="field"><label class="lbl">Valoración</label><select id="adm-valoracion"></select></div>
+            <div class="field" style="grid-column:1/-1"><label class="lbl">Cargos para los que podría servir</label>
+              <div class="adm-cargos" id="adm-cargos"></div>
+              <input type="text" id="adm-cargo-otro" placeholder="Otro cargo (opcional)" style="margin-top:8px"></div>
+          </div>
+
+          <div class="adm-sub">Aptitud por sede</div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div class="adm-sede-f"><b>Preescolar</b><select id="adm-apt-preescolar"></select><input type="text" id="adm-apt-preescolar-m" placeholder="Motivo"></div>
+            <div class="adm-sede-f"><b>Primaria</b><select id="adm-apt-primaria"></select><input type="text" id="adm-apt-primaria-m" placeholder="Motivo"></div>
+            <div class="adm-sede-f"><b>Bachillerato</b><select id="adm-apt-bachillerato"></select><input type="text" id="adm-apt-bachillerato-m" placeholder="Motivo"></div>
+          </div>
+
+          <div class="adm-sub">Revisión</div>
+          <div class="adm-grid">
+            <div class="field"><label class="lbl">Estado</label><select id="adm-estado"></select></div>
+            <div class="field"><label class="lbl">Consulta Ley 1918</label><select id="adm-ley"></select></div>
+            <div class="field"><label class="lbl">Fecha de los antecedentes</label><input type="date" id="adm-antec"></div>
+            <div class="field"><label class="lbl">Experiencia certificada en primaria</label><input type="text" id="adm-exp-prim" placeholder="Ej: 2 años, grado 2.°, colegio oficial"></div>
+            <div class="field" style="grid-column:1/-1"><label class="lbl">Experiencia total</label><textarea id="adm-exp-total" style="min-height:70px" placeholder="Certificada y sin soporte"></textarea></div>
+            <div class="field" style="grid-column:1/-1"><label class="lbl">Alertas de documentación</label><textarea id="adm-alertas" style="min-height:70px" placeholder="Cédula que no coincide, certificados faltantes, inconsistencias..."></textarea></div>
+            <div class="field"><label class="lbl">Pros</label><textarea id="adm-pros"></textarea></div>
+            <div class="field"><label class="lbl">Contras</label><textarea id="adm-contras"></textarea></div>
+            <div class="field"><label class="lbl">Qué pedirle</label><textarea id="adm-pedir" style="min-height:70px"></textarea></div>
+            <div class="field"><label class="lbl">Preguntas para entrevista</label><textarea id="adm-preguntas" style="min-height:70px"></textarea></div>
+            <div class="field" style="grid-column:1/-1"><label class="lbl">Observaciones</label><textarea id="adm-obs" style="min-height:70px"></textarea></div>
+          </div>
+
+          <div class="adm-sub">Documentos (PDF)</div>
+          <div id="adm-archivos" style="display:flex;flex-direction:column;gap:8px"></div>
+          <div class="field"><label class="lbl">Agregar PDF (hoja de vida, certificados, antecedentes)</label>
+            <input type="file" id="adm-files" accept="application/pdf,.pdf" multiple>
+            <div style="font-size:0.76rem;color:var(--gray);margin-top:5px">Puedes subir el PDF completo tal como lo descargaste. Máximo 20 MB por archivo.</div></div>
+
+          <div id="adm-seg-wrap" style="display:none;flex-direction:column;gap:10px">
+            <div class="adm-sub">Seguimiento</div>
+            <div style="display:flex;gap:8px;align-items:flex-start">
+              <textarea id="adm-nota" style="min-height:52px" placeholder="Nota de entrevista, llamada, documentos recibidos..."></textarea>
+              <button class="btn btn-ghost adm-mini" onclick="adAgregarNota()" style="white-space:nowrap">Agregar nota</button>
+            </div>
+            <div id="adm-notas" style="display:flex;flex-direction:column;gap:8px"></div>
+          </div>
+
+          <div class="ferr" id="adm-err"></div>
+          <div id="adm-progreso" style="font-size:0.82rem;color:var(--gray)"></div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="adm-guardar-btn" onclick="adGuardar()">Guardar</button>
+            <button class="btn btn-ghost" onclick="adCerrarForm()">Cancelar</button>
+            <button class="btn btn-danger" id="adm-eliminar-btn" onclick="adEliminar()" style="display:none">Eliminar aspirante</button>
+          </div>
+        </div>
+
+      </div>
     </div>
   </div>
 </div>
@@ -5660,6 +5898,13 @@ window.onload = function() {
     initFormLlegadas();
     return;
   }
+  if (params.has('admisiones')) {
+    try { history.replaceState(null, '', '/admisiones/'); } catch(e) {}
+    document.body.classList.add('admision-mode');
+    document.title = 'Admisión docente · Gimnasio ComfaCasanare';
+    showPage('admision');
+    return;
+  }
   if (params.has('asistencia')) {
     try { history.replaceState(null, '', '/asistencia/'); } catch(e) {}
     document.body.classList.add('form-publico-mode');
@@ -6236,7 +6481,7 @@ function showPage(name) {
   document.querySelectorAll(".page").forEach(function(p){p.classList.remove("visible");});
   document.querySelectorAll(".nav-tab").forEach(function(t){t.classList.remove("active");});
   document.getElementById("page-"+name).classList.add("visible");
-  var tabs=["dashboard","pendientes","nuevo","casos","historial","reportes-docentes","anotacion-general","director","docentes","stats","estudiantes","nuevo-registro","asignaturas-perdidas","marcas-estudiantes","permisos-general","solicitudes-jornada","acciones-grupo","mantenimiento","archivos-pdf","config"];
+  var tabs=["dashboard","pendientes","nuevo","casos","historial","reportes-docentes","anotacion-general","director","docentes","stats","estudiantes","nuevo-registro","asignaturas-perdidas","marcas-estudiantes","permisos-general","solicitudes-jornada","acciones-grupo","mantenimiento","archivos-pdf","admision","config"];
   var idx=tabs.indexOf(name);
   if(idx>=0) document.querySelectorAll(".nav-tab")[idx].classList.add("active");
   if(name==="config"){ document.getElementById("cfg-url").value=SCRIPT_URL; vigPintarConfig(); }
@@ -6255,6 +6500,7 @@ function showPage(name) {
   if(name==="archivos-pdf") initArchivosPdf();
   if(name==="acciones-grupo") initAccionesGrupo();
   if(name==="mantenimiento") initMantenimiento();
+  if(name==="admision") initAdmision();
   if(name==="nuevo") iniciarFechaCaso();
   if(name==="pendientes"){ pendOcultarAviso(); pendPoblarFiltros(); renderPendientes(); cargarPendientes(); }
   window.scrollTo(0,0);
@@ -12906,6 +13152,1077 @@ function exportQuejasPDF() {
 
   document.getElementById('print-area').innerHTML = html;
   window.print();
+}
+
+// ============================================================
+// ADMISION DOCENTE (banco de aspirantes)
+// Usa un cliente de Supabase aparte, con su propia sesion, para que
+// iniciar sesion aqui no cambie los permisos del resto de la app.
+// ============================================================
+var ADM_EMAIL = 'admisiones@registrointegral.com';
+var ADM_BUCKET = 'admisiones';
+var ADM_MAX_MB = 20;
+var AD_ESTADOS = ['Recibida', 'En revisión', 'Documentos pendientes', 'Entrevista', 'Pruebas psicotécnicas', 'Admitido', 'Banco de elegibles', 'No admitido'];
+var AD_ESTADO_COLOR = { 'Recibida': ['#F1F5F9', '#334155'], 'En revisión': ['#DBEAFE', '#1E40AF'], 'Documentos pendientes': ['#FEF3C7', '#92400E'],
+  'Entrevista': ['#EDE9FE', '#5B21B6'], 'Pruebas psicotécnicas': ['#FCE7F3', '#9D174D'], 'Admitido': ['#D1FAE5', '#065F46'], 'Banco de elegibles': ['#CCFBF1', '#115E59'], 'No admitido': ['#FEE2E2', '#991B1B'] };
+var AD_PERFILES = ['Primaria general', 'Lenguaje', 'Matemáticas', 'Ciencias Naturales', 'Ciencias Sociales', 'Inglés / Bilingüismo',
+  'Educación Física', 'Artes', 'Música y teatro', 'Informática / Tecnología', 'Fundamentos del Ser / Ética', 'Preescolar', 'Secundaria', 'Apoyo / Inclusión', 'Otro'];
+var AD_CARGOS = ['Docente de primaria (titular)', 'Docente de área en primaria', 'Director de grupo', 'Reemplazo o vacante temporal',
+  'Docente de preescolar', 'Docente de secundaria', 'Apoyo pedagógico / inclusión', 'Cargo administrativo'];
+var AD_VALOR = ['Sin valorar', 'Alta', 'Media-alta', 'Media', 'Media-baja', 'Baja'];
+var AD_LEY = ['Sin revisar', 'Válida para el Gimnasio', 'Hecha para otra entidad', 'Cédula no coincide', 'Vencida (más de un año)', 'No la adjuntó'];
+
+var AD_SEDES = ['preescolar', 'primaria', 'bachillerato'];
+var AD_SEDE_NOMBRE = { preescolar: 'Preescolar', primaria: 'Primaria', bachillerato: 'Bachillerato' };
+var AD_APT = ['Apta', 'Apta con reservas', 'No apta'];
+// Lee la aptitud por sede guardada en el analisis: { preescolar: {nivel, motivo}, ... }
+function admSedes(an) {
+  var out = {}, s = an && an.sedes;
+  if (!s || typeof s !== 'object') return out;
+  AD_SEDES.forEach(function(k) {
+    var v = s[k];
+    if (!v) return;
+    if (typeof v === 'string') v = { nivel: v, motivo: '' };
+    out[k] = { nivel: AD_APT.indexOf(v.nivel) >= 0 ? v.nivel : (v.nivel || 'Sin evaluar'), motivo: v.motivo || '' };
+  });
+  return out;
+}
+function admVistaSedes(an) {
+  var sd = admSedes(an);
+  if (!Object.keys(sd).length) return '';
+  return '<div class="adm-sedes">' + AD_SEDES.map(function(k) {
+    var v = sd[k] || { nivel: 'Sin evaluar', motivo: '' };
+    var cls = v.nivel === 'Apta' ? 'ok' : v.nivel === 'Apta con reservas' ? 'res' : v.nivel === 'No apta' ? 'no' : 'nd';
+    var ic = cls === 'ok' ? '✅ ' : cls === 'res' ? '⚠️ ' : cls === 'no' ? '❌ ' : '';
+    return '<div class="adm-sede ' + cls + '"><div class="t">' + AD_SEDE_NOMBRE[k] + '</div><div class="n">' + ic + escInf(v.nivel) + '</div>' +
+      (v.motivo ? '<div class="m">' + escInf(v.motivo) + '</div>' : '') + '</div>';
+  }).join('') + '</div>';
+}
+var sbAdm = null, adRows = [], adEditId = null, adEditEstado = null, adFiltroEstado = '', adArchivos = [];
+
+function adCliente() {
+  if (!sbAdm && typeof window.supabase !== 'undefined') {
+    sbAdm = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+      auth: { storageKey: 'ri-admisiones-auth', persistSession: true, autoRefreshToken: true }
+    });
+  }
+  return sbAdm;
+}
+function adOpts(arr, primero) {
+  return (primero ? '<option value="">' + escInf(primero) + '</option>' : '') +
+    arr.map(function(t) { return '<option>' + escInf(t) + '</option>'; }).join('');
+}
+function adLlenarSelects() {
+  var p = document.getElementById('adm-perfil');
+  if (p.options.length) return;
+  p.innerHTML = adOpts(AD_PERFILES, 'Seleccionar...');
+  document.getElementById('adm-estado').innerHTML = adOpts(AD_ESTADOS);
+  document.getElementById('adm-valoracion').innerHTML = adOpts(AD_VALOR);
+  document.getElementById('adm-ley').innerHTML = adOpts(AD_LEY);
+  document.getElementById('adm-f-perfil').innerHTML = adOpts(AD_PERFILES, 'Todos los perfiles');
+  document.getElementById('adm-f-valor').innerHTML = adOpts(AD_VALOR, 'Todas las valoraciones');
+  AD_SEDES.forEach(function(k) { document.getElementById('adm-apt-' + k).innerHTML = adOpts(AD_APT, 'Sin evaluar'); });
+  document.getElementById('adm-cargos').innerHTML = AD_CARGOS.map(function(c, i) {
+    return '<label><input type="checkbox" name="adm-cargo" value="' + escInf(c) + '"> ' + escInf(c) + '</label>';
+  }).join('');
+}
+function initAdmision() {
+  adLlenarSelects();
+  var c = adCliente();
+  if (!c) { document.getElementById('adm-lock').style.display = 'flex'; document.getElementById('adm-login-err').textContent = 'No se pudo cargar Supabase.'; return; }
+  c.auth.getSession().then(function(r) {
+    var s = r.data && r.data.session;
+    if (s && s.user && s.user.email === ADM_EMAIL) { adMostrar(true); adCargar(); }
+    else adMostrar(false);
+  });
+}
+function adMostrar(ok) {
+  document.getElementById('adm-lock').style.display = ok ? 'none' : 'flex';
+  document.getElementById('adm-main').style.display = ok ? 'flex' : 'none';
+  if (!ok) setTimeout(function() { var el = document.getElementById('adm-pwd'); if (el) el.focus(); }, 60);
+}
+function adLogin() {
+  var pwd = document.getElementById('adm-pwd').value;
+  var err = document.getElementById('adm-login-err');
+  err.textContent = '';
+  if (!pwd) { err.textContent = 'Escribe la contraseña'; return; }
+  loading(true);
+  adCliente().auth.signInWithPassword({ email: ADM_EMAIL, password: pwd }).then(function(res) {
+    loading(false);
+    if (res.error) { err.textContent = 'Contraseña incorrecta'; return; }
+    document.getElementById('adm-pwd').value = '';
+    adMostrar(true);
+    adCargar();
+  });
+}
+function adLogout() {
+  adCliente().auth.signOut().then(function() {
+    adRows = []; adCerrarForm(); adMostrar(false);
+  });
+}
+function adErr(e) { return (e && e.message) ? e.message : String(e || ''); }
+
+function adCargar() {
+  return sbAdm.from('aspirantes').select('*, aspirantes_archivos(count)').order('created_at', { ascending: false }).then(function(res) {
+    if (res.error) throw res.error;
+    adRows = res.data || [];
+    adRender();
+  }).catch(function(e) {
+    console.error(e);
+    document.getElementById('adm-lista').innerHTML = '<div class="empty"><p>No se pudieron cargar los aspirantes. ' + escInf(adErr(e)) +
+      '</p><p style="font-size:0.8rem">Si es la primera vez, revisa que se haya ejecutado el SQL de admisión en Supabase.</p></div>';
+  });
+}
+
+function adDiasDesde(fecha) {
+  if (!fecha) return null;
+  var d = new Date(fecha + 'T12:00:00'), h = new Date(repHoy() + 'T12:00:00');
+  return Math.round((h - d) / 86400000);
+}
+function adNumArchivos(a) {
+  var x = a.aspirantes_archivos;
+  return (x && x.length && typeof x[0].count === 'number') ? x[0].count : 0;
+}
+function adAlertasAuto(a) {
+  var out = [];
+  var ley = a.ley1918 || 'Sin revisar';
+  if (ley === 'Sin revisar') out.push(['Ley 1918 sin revisar', '#FEF3C7', '#92400E']);
+  else if (ley !== 'Válida para el Gimnasio') out.push(['Ley 1918: ' + ley, '#FEE2E2', '#991B1B']);
+  var dias = adDiasDesde(a.antecedentes_fecha);
+  if (dias === null) out.push(['Sin fecha de antecedentes', '#FEF3C7', '#92400E']);
+  else if (dias > 365) out.push(['Antecedentes vencidos', '#FEE2E2', '#991B1B']);
+  if (!adNumArchivos(a)) out.push(['Sin PDF', '#FEF3C7', '#92400E']);
+  return out;
+}
+function adTag(txt, bg, fg) {
+  return '<span class="tag" style="background:' + bg + ';color:' + fg + '">' + escInf(txt) + '</span>';
+}
+function adTagEstado(e) {
+  var c = AD_ESTADO_COLOR[e] || ['#F1F5F9', '#334155'];
+  return adTag(e, c[0], c[1]);
+}
+function adNorm(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+function adFecha(f) {
+  if (!f) return '';
+  var p = String(f).slice(0, 10).split('-');
+  return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : f;
+}
+
+function adFiltrarEstado(e) { adFiltroEstado = (adFiltroEstado === e) ? '' : e; adRender(); }
+function adRender() {
+  var cuenta = {};
+  adRows.forEach(function(a) { cuenta[a.estado] = (cuenta[a.estado] || 0) + 1; });
+  document.getElementById('adm-tiles').innerHTML =
+    '<button class="adm-tile' + (adFiltroEstado ? '' : ' on') + '" onclick="adFiltrarEstado(\'\')"><div class="adm-tile-n">' + adRows.length + '</div><div class="adm-tile-l">Todos</div></button>' +
+    AD_ESTADOS.map(function(e) {
+      return '<button class="adm-tile' + (adFiltroEstado === e ? ' on' : '') + '" onclick=\'adFiltrarEstado(' + JSON.stringify(e) + ')\'><div class="adm-tile-n">' +
+        (cuenta[e] || 0) + '</div><div class="adm-tile-l">' + escInf(e) + '</div></button>';
+    }).join('');
+
+  var q = adNorm(document.getElementById('adm-q').value.trim());
+  var fp = document.getElementById('adm-f-perfil').value;
+  var fv = document.getElementById('adm-f-valor').value;
+  var fs = document.getElementById('adm-f-sede').value;
+  var lista = adRows.filter(function(a) {
+    if (adFiltroEstado && a.estado !== adFiltroEstado) return false;
+    if (fp && a.perfil !== fp) return false;
+    if (fv && (a.valoracion || 'Sin valorar') !== fv) return false;
+    if (fs) { var sd = admSedes(a.analisis)[fs]; if (!sd || (sd.nivel !== 'Apta' && sd.nivel !== 'Apta con reservas')) return false; }
+    if (q) {
+      var hay = adNorm([a.nombre, a.cedula, a.titulo_pregrado, a.posgrado, a.perfil, (a.posibles_cargos || []).join(' ')].join(' '));
+      if (hay.indexOf(q) === -1) return false;
+    }
+    return true;
+  });
+  var el = document.getElementById('adm-lista');
+  if (!adRows.length) { el.innerHTML = '<div class="empty"><p>Aún no hay aspirantes.</p></div>'; if (!adModoForm) document.getElementById('adm-vista').innerHTML = '<div class="card"><div class="empty"><div class="empty-icon">🧑‍🏫</div><p>Usa «Importar análisis de Claude» para cargar las primeras hojas de vida.</p></div></div>'; return; }
+  if (!lista.length) { el.innerHTML = '<div class="empty"><p>Ningún aspirante coincide con los filtros.</p></div>'; if (!adModoForm) document.getElementById('adm-vista').innerHTML = ''; return; }
+  if (!adSelId || !lista.some(function(x) { return x.id === adSelId; })) {
+    if (!adModoForm) adSelId = lista[0].id;
+  }
+  el.innerHTML = '<div class="adm-nav-n">' + lista.length + ' aspirante(s)</div>' + lista.map(function(a) {
+    var c = AD_ESTADO_COLOR[a.estado] || ['#F1F5F9', '#334155'];
+    return '<button class="adm-nm' + (a.id === adSelId ? ' on' : '') + '" style="border-left-color:' + c[1] + '" title="' + escInf(a.estado) + '" onclick=\'adAbrir(' + JSON.stringify(a.id) + ')\'>' + adAvatar(a, 's') + '<span>' + escInf(a.nombre) + '</span></button>';
+  }).join('');
+  if (!adModoForm) adVista();
+  admFotosCargar();
+}
+
+function adOtro() {
+  document.getElementById('adm-perfil-otro').style.display = document.getElementById('adm-perfil').value === 'Otro' ? 'block' : 'none';
+}
+function adEnlace() {
+  var v = document.getElementById('adm-enlace').value.trim();
+  var a = document.getElementById('adm-enlace-a');
+  if (/^https?:\/\//i.test(v)) { a.href = v; a.style.display = 'inline'; } else a.style.display = 'none';
+}
+var AD_CAMPOS = { nombre: 'adm-nombre', cedula: 'adm-cedula', fecha_postulacion: 'adm-fecha', telefono: 'adm-telefono', correo: 'adm-correo',
+  ciudad: 'adm-ciudad', enlace_drive: 'adm-enlace', titulo_pregrado: 'adm-pregrado', posgrado: 'adm-posgrado', valoracion: 'adm-valoracion',
+  estado: 'adm-estado', ley1918: 'adm-ley', antecedentes_fecha: 'adm-antec', experiencia_primaria: 'adm-exp-prim', experiencia_total: 'adm-exp-total',
+  alertas: 'adm-alertas', pros: 'adm-pros', contras: 'adm-contras', que_pedir: 'adm-pedir', preguntas: 'adm-preguntas', observaciones: 'adm-obs' };
+
+function adLlenarForm(a) {
+  a = a || {};
+  Object.keys(AD_CAMPOS).forEach(function(k) {
+    var el = document.getElementById(AD_CAMPOS[k]);
+    el.value = (a[k] === null || a[k] === undefined) ? '' : a[k];
+  });
+  if (!a.estado) document.getElementById('adm-estado').value = 'Recibida';
+  if (!a.valoracion) document.getElementById('adm-valoracion').value = 'Sin valorar';
+  if (!a.ley1918) document.getElementById('adm-ley').value = 'Sin revisar';
+  if (!a.fecha_postulacion) document.getElementById('adm-fecha').value = repHoy();
+  var perfil = a.perfil || '';
+  var sel = document.getElementById('adm-perfil');
+  if (perfil && AD_PERFILES.indexOf(perfil) === -1) { sel.value = 'Otro'; document.getElementById('adm-perfil-otro').value = perfil; }
+  else { sel.value = perfil; document.getElementById('adm-perfil-otro').value = ''; }
+  var cargos = a.posibles_cargos || [];
+  var otros = [];
+  cargos.forEach(function(c) { if (AD_CARGOS.indexOf(c) === -1) otros.push(c); });
+  document.querySelectorAll('input[name="adm-cargo"]').forEach(function(ch) { ch.checked = cargos.indexOf(ch.value) !== -1; });
+  document.getElementById('adm-cargo-otro').value = otros.join(', ');
+  document.getElementById('adm-files').value = '';
+  document.getElementById('adm-ia-files').value = '';
+  document.getElementById('adm-ia-estado').textContent = '';
+  document.getElementById('adm-err').textContent = '';
+  document.getElementById('adm-progreso').textContent = '';
+  document.getElementById('adm-nota').value = '';
+  var sds = admSedes(a.analisis);
+  AD_SEDES.forEach(function(k) {
+    document.getElementById('adm-apt-' + k).value = sds[k] ? sds[k].nivel : '';
+    document.getElementById('adm-apt-' + k + '-m').value = sds[k] ? (sds[k].motivo || '') : '';
+  });
+  adOtro(); adEnlace();
+}
+function adNuevo() {
+  admDescartarPend();
+  if (adSelId) adSelPrev = adSelId;
+  adModoForm = true; adSelId = null; document.getElementById('adm-vista').innerHTML = ''; admAnalisis = null; admPintarResumen(null);
+  document.getElementById('adm-ia-t').textContent = '✨ Sube el PDF y la ficha se llena sola';
+  adEditId = null; adEditEstado = null; adArchivos = [];
+  adLlenarForm(null);
+  document.getElementById('adm-form-titulo').textContent = 'Nueva postulación';
+  document.getElementById('adm-eliminar-btn').style.display = 'none';
+  document.getElementById('adm-seg-wrap').style.display = 'none';
+  document.getElementById('adm-archivos').innerHTML = '';
+  document.getElementById('adm-form-card').style.display = 'flex';
+  document.getElementById('adm-form-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  setTimeout(function() { document.getElementById('adm-nombre').focus(); }, 300);
+  adRender();
+}
+var adSelId = null, adModoForm = false, adSelPrev = null;
+function adAbrir(id) {
+  if (adModoForm && !adEditId) admDescartarPend();
+  adModoForm = false; adEditId = null; adEditEstado = null;
+  document.getElementById('adm-form-card').style.display = 'none';
+  adSelId = id;
+  adRender();
+  if (window.innerWidth <= 880) document.getElementById('adm-vista').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function adDato(k, v) { return v ? '<div class="adm-v-dato"><div class="k">' + escInf(k) + '</div><div class="v">' + escInf(v) + '</div></div>' : ''; }
+function adSec(t, v, cls) { return v ? '<div class="adm-v-sec' + (cls ? ' ' + cls : '') + '"><h4>' + escInf(t) + '</h4><div class="adm-v-txt">' + escInf(v) + '</div></div>' : ''; }
+function adVista() {
+  var box = document.getElementById('adm-vista');
+  var a = adRows.find(function(x) { return x.id === adSelId; });
+  if (!a) { box.innerHTML = ''; return; }
+  var an = a.analisis || {};
+  var tags = (a.valoracion && a.valoracion !== 'Sin valorar' ? adTag('Valoración: ' + a.valoracion, '#E0F2FE', '#075985') : '') +
+    adAlertasAuto(a).map(function(t) { return adTag(t[0], t[1], t[2]); }).join('');
+  var estados = AD_ESTADOS.map(function(e) { return '<option' + (e === a.estado ? ' selected' : '') + '>' + escInf(e) + '</option>'; }).join('');
+  box.innerHTML = '<div class="card adm-v">' +
+    '<div class="adm-v-h"><div style="display:flex;gap:16px;align-items:flex-start;min-width:0">' +
+      '<div style="flex:none;text-align:center"><button class="adm-fotobox" title="Cambiar foto" onclick=\'admFotoElegir(' + JSON.stringify(a.id) + ')\'>' + adAvatar(a, 'l') + '<span class="cam">📷</span></button>' +
+      (a.foto ? '<div class="adm-foto-ayuda"><button onclick=\'admFotoQuitar(' + JSON.stringify(a.id) + ')\'>Quitar foto</button></div>' : '') + '</div>' +
+      '<div style="min-width:0"><div class="adm-v-nombre">' + escInf(a.nombre) + '</div>' +
+      '<div class="adm-tags">' + tags + '</div>' +
+      (a.foto ? '' : '<div class="adm-foto-ayuda">Sin foto: haz clic en el círculo para subirla, o recorta la foto del PDF (Win + Shift + S) y pégala aquí con Ctrl + V.</div>') +
+      '</div></div>' +
+      '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div class="adm-v-estado"><select onchange=\'adCambiarEstado(' + JSON.stringify(a.id) + ', this.value)\'>' + estados + '</select></div>' +
+      '<button class="btn btn-ghost adm-mini" onclick=\'adEditar(' + JSON.stringify(a.id) + ')\'>✏️ Editar</button></div></div>' +
+    (an.resumen ? '<div class="adm-resumen"><b>Resumen:</b> ' + escInf(an.resumen) + '</div>' : '') +
+    admVistaSedes(an) +
+    admVistaProceso(a) +
+    '<div class="adm-v-datos">' +
+      adDato('Cédula', a.cedula) + adDato('Teléfono', a.telefono) + adDato('Correo', a.correo) + adDato('Ciudad', a.ciudad) +
+      adDato('Fecha de postulación', adFecha(a.fecha_postulacion)) + adDato('Perfil', a.perfil) +
+      adDato('Consulta Ley 1918', a.ley1918) + adDato('Antecedentes', adFecha(a.antecedentes_fecha)) +
+    '</div>' +
+    (a.enlace_drive ? '<div style="font-size:0.85rem"><a href="' + escInf(a.enlace_drive) + '" target="_blank" rel="noopener">Abrir enlace de Drive ↗</a></div>' : '') +
+    adSec('Formación', [a.titulo_pregrado, a.posgrado ? 'Posgrado: ' + a.posgrado : ''].filter(Boolean).join('\n')) +
+    adSec('Cargos para los que podría servir', (a.posibles_cargos || []).join(' · ')) +
+    adSec('Experiencia en primaria', a.experiencia_primaria) +
+    adSec('Experiencia', a.experiencia_total) +
+    adSec('Alertas de documentación', a.alertas, 'adm-v-alert') +
+    ((a.pros || a.contras) ? '<div class="adm-v-2">' + adSec('Pros', a.pros) + adSec('Contras', a.contras) + '</div>' : '') +
+    adSec('Qué pedirle', a.que_pedir) +
+    adSec('Preguntas para la entrevista', a.preguntas) +
+    adSec('Observaciones', a.observaciones) +
+    '<div class="adm-v-sec"><h4>Documentos</h4><div id="adm-v-arch" style="display:flex;flex-direction:column;gap:8px"><div class="adm-meta">Cargando...</div></div></div>' +
+    '<div class="adm-v-sec"><h4>Seguimiento</h4><div style="display:flex;gap:8px;align-items:flex-start;margin-bottom:10px">' +
+      '<textarea id="adm-v-nota" style="min-height:48px" placeholder="Nota de entrevista, llamada, documentos recibidos..."></textarea>' +
+      '<button class="btn btn-ghost adm-mini" style="white-space:nowrap" onclick=\'adVistaNota(' + JSON.stringify(a.id) + ')\'>Agregar nota</button></div>' +
+      '<div id="adm-v-notas" style="display:flex;flex-direction:column;gap:8px"></div></div>' +
+  '</div>';
+  adVistaDocs(a.id); adVistaNotas(a.id);
+}
+function adVistaDocs(id) {
+  sbAdm.from('aspirantes_archivos').select('*').eq('aspirante_id', id).order('created_at').then(function(res) {
+    var el = document.getElementById('adm-v-arch');
+    if (!el || id !== adSelId) return;
+    var rows = res.data || [];
+    el.innerHTML = rows.length ? rows.map(function(f) {
+      return '<div class="adm-arch"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis">📄 ' + escInf(f.nombre_archivo || f.ruta) + '</span>' +
+        '<button class="btn btn-ghost" onclick=\'adVerArchivo(' + JSON.stringify(f.ruta) + ')\'>Ver</button></div>';
+    }).join('') : '<div class="adm-meta">Sin PDF. Agrégalos con «Editar».</div>';
+  });
+}
+function adVistaNotas(id) {
+  sbAdm.from('aspirantes_notas').select('*').eq('aspirante_id', id).order('fecha', { ascending: false }).then(function(res) {
+    var el = document.getElementById('adm-v-notas');
+    if (!el || id !== adSelId) return;
+    var rows = res.data || [];
+    el.innerHTML = rows.length ? rows.map(function(n) {
+      var f = new Date(n.fecha).toLocaleString('es-CO', { timeZone: 'America/Bogota', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      return '<div class="adm-nota' + (n.tipo === 'Estado' ? ' estado' : '') + '"><div class="adm-nota-f">' + escInf(f) + '</div>' + escInf(n.texto) + '</div>';
+    }).join('') : '<div class="adm-meta">Sin notas todavía.</div>';
+  });
+}
+function adVistaNota(id) {
+  var t = document.getElementById('adm-v-nota').value.trim();
+  if (!t) return;
+  sbAdm.from('aspirantes_notas').insert({ aspirante_id: id, tipo: 'Nota', texto: t }).then(function(res) {
+    if (res.error) { toast('No se pudo guardar la nota', 'red'); return; }
+    document.getElementById('adm-v-nota').value = '';
+    adVistaNotas(id);
+  });
+}
+function adCambiarEstado(id, nuevo) {
+  var a = adRows.find(function(x) { return x.id === id; });
+  if (!a || a.estado === nuevo) return;
+  var antes = a.estado;
+  sbAdm.from('aspirantes').update({ estado: nuevo, updated_at: new Date().toISOString() }).eq('id', id).then(function(res) {
+    if (res.error) { toast('No se pudo cambiar el estado', 'red'); adVista(); return; }
+    return sbAdm.from('aspirantes_notas').insert({ aspirante_id: id, tipo: 'Estado', texto: 'Cambio de estado: ' + antes + ' → ' + nuevo + '.' }).then(function() {
+      toast('Estado: ' + nuevo, 'green');
+      return adCargar();
+    });
+  });
+}
+function adEditar(id) {
+  var a = adRows.find(function(x) { return x.id === id; });
+  if (!a) return;
+  admDescartarPend();
+  adModoForm = true; adSelId = id;
+  document.getElementById('adm-vista').innerHTML = '';
+  adEditId = id; adEditEstado = a.estado;
+  adLlenarForm(a);
+  admAnalisis = a.analisis || null; admPintarResumen(admAnalisis);
+  document.getElementById('adm-ia-t').textContent = '✨ Volver a analizar con IA (usa sus PDF guardados y los que agregues aquí)';
+  document.getElementById('adm-form-titulo').textContent = a.nombre;
+  document.getElementById('adm-eliminar-btn').style.display = 'inline-flex';
+  document.getElementById('adm-seg-wrap').style.display = 'flex';
+  document.getElementById('adm-form-card').style.display = 'flex';
+  document.getElementById('adm-form-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  adCargarArchivos(); adCargarNotas();
+  adRender();
+}
+function adCerrarForm() {
+  if (!adEditId) admDescartarPend();
+  adEditId = null; adEditEstado = null; adModoForm = false;
+  if (!adSelId && adSelPrev) { adSelId = adSelPrev; adSelPrev = null; }
+  document.getElementById('adm-form-card').style.display = 'none';
+  if (document.getElementById('adm-lista')) adRender();
+}
+
+function adLeerForm() {
+  var d = {};
+  Object.keys(AD_CAMPOS).forEach(function(k) {
+    var v = document.getElementById(AD_CAMPOS[k]).value.trim();
+    d[k] = v === '' ? null : v;
+  });
+  if (d.cedula) d.cedula = d.cedula.replace(/[^0-9]/g, '') || null;
+  var perfil = document.getElementById('adm-perfil').value;
+  if (perfil === 'Otro') perfil = document.getElementById('adm-perfil-otro').value.trim() || 'Otro';
+  d.perfil = perfil || null;
+  var cargos = [];
+  document.querySelectorAll('input[name="adm-cargo"]:checked').forEach(function(ch) { cargos.push(ch.value); });
+  document.getElementById('adm-cargo-otro').value.split(',').forEach(function(c) { c = c.trim(); if (c) cargos.push(c); });
+  d.posibles_cargos = cargos;
+  d.estado = d.estado || 'Recibida';
+  return d;
+}
+
+function adGuardar() {
+  var err = document.getElementById('adm-err');
+  var prog = document.getElementById('adm-progreso');
+  err.textContent = '';
+  var d = adLeerForm();
+  if (!d.nombre) { err.textContent = 'Escribe el nombre del aspirante.'; return; }
+  var files = Array.prototype.slice.call(document.getElementById('adm-files').files || []);
+  for (var i = 0; i < files.length; i++) {
+    if (!/\.pdf$/i.test(files[i].name) && files[i].type !== 'application/pdf') { err.textContent = '«' + files[i].name + '» no es un PDF.'; return; }
+    if (files[i].size > ADM_MAX_MB * 1024 * 1024) { err.textContent = '«' + files[i].name + '» pesa más de ' + ADM_MAX_MB + ' MB.'; return; }
+  }
+  if (d.cedula) {
+    var dup = adRows.find(function(x) { return x.cedula === d.cedula && x.id !== adEditId; });
+    if (dup) {
+      err.innerHTML = 'Ya existe un aspirante con esa cédula: <a href="#" onclick=\'adAbrir(' + JSON.stringify(dup.id) + ');return false\'>' + escInf(dup.nombre) + '</a>. Abre su ficha y agrega allí los documentos nuevos.';
+      return;
+    }
+  }
+  d.updated_at = new Date().toISOString();
+  var baseAn = admAnalisis || (adEditId ? ((adRows.find(function(x) { return x.id === adEditId; }) || {}).analisis) : null) || {};
+  var sedesF = {}, haySede = false;
+  AD_SEDES.forEach(function(k) {
+    var n = document.getElementById('adm-apt-' + k).value, m = document.getElementById('adm-apt-' + k + '-m').value.trim();
+    if (n || m) { sedesF[k] = { nivel: n || 'Sin evaluar', motivo: m }; haySede = true; }
+  });
+  if (haySede || Object.keys(baseAn).length) d.analisis = Object.assign({}, baseAn, { sedes: sedesF });
+  if (!adEditId) d.id = admPendId || admUuid();
+  var pendientes = adEditId ? [] : admPend.slice();
+  var btn = document.getElementById('adm-guardar-btn');
+  btn.disabled = true; loading(true);
+  var editando = !!adEditId;
+  var estadoAntes = adEditEstado;
+  var op = editando
+    ? sbAdm.from('aspirantes').update(d).eq('id', adEditId).select().single()
+    : sbAdm.from('aspirantes').insert(d).select().single();
+  op.then(function(res) {
+    if (res.error) throw res.error;
+    var a = res.data;
+    adEditId = a.id; adEditEstado = a.estado;
+    var nota = null;
+    if (!editando) nota = { aspirante_id: a.id, tipo: 'Estado', texto: 'Postulación registrada (' + a.estado + ').' };
+    else if (estadoAntes && estadoAntes !== a.estado) nota = { aspirante_id: a.id, tipo: 'Estado', texto: 'Cambio de estado: ' + estadoAntes + ' → ' + a.estado + '.' };
+    return (nota ? sbAdm.from('aspirantes_notas').insert(nota) : Promise.resolve()).then(function() {
+      return Promise.all(pendientes.map(function(h) {
+        return sbAdm.from('aspirantes_archivos').insert({ aspirante_id: a.id, nombre_archivo: h.nombre_archivo, ruta: h.ruta, tamano: h.tamano });
+      }));
+    }).then(function() {
+      admPend = []; admPendId = null;
+      return adSubirArchivos(a.id, files, prog);
+    }).then(function(fallos) {
+      return { a: a, fallos: fallos };
+    });
+  }).then(function(r) {
+    loading(false); btn.disabled = false;
+    document.getElementById('adm-files').value = '';
+    prog.textContent = '';
+    if (r.fallos.length) err.textContent = 'Se guardó el aspirante, pero no se pudieron subir: ' + r.fallos.join(', ') + '.';
+    toast(editando ? 'Cambios guardados' : 'Aspirante registrado', 'green');
+    return adCargar().then(function() { adAbrir(r.a.id); });
+  }).catch(function(e) {
+    loading(false); btn.disabled = false;
+    console.error(e);
+    var m = adErr(e);
+    if (/aspirantes_cedula_unica|duplicate key/i.test(m)) m = 'Ya existe un aspirante con esa cédula.';
+    err.textContent = 'No se pudo guardar. ' + m;
+  });
+}
+function adNombreSeguro(n) {
+  return String(n || 'archivo.pdf').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9._-]+/g, '_').slice(-80);
+}
+function adSubirArchivos(id, files, prog) {
+  var fallos = [];
+  return files.reduce(function(p, f, i) {
+    return p.then(function() {
+      prog.textContent = 'Subiendo PDF ' + (i + 1) + ' de ' + files.length + '...';
+      var ruta = id + '/' + Date.now() + '_' + adNombreSeguro(f.name);
+      return sbAdm.storage.from(ADM_BUCKET).upload(ruta, f, { contentType: 'application/pdf', upsert: false }).then(function(res) {
+        if (res.error) throw res.error;
+        return sbAdm.from('aspirantes_archivos').insert({ aspirante_id: id, nombre_archivo: f.name, ruta: ruta, tamano: f.size }).then(function(r2) {
+          if (r2.error) { sbAdm.storage.from(ADM_BUCKET).remove([ruta]); throw r2.error; }
+        });
+      }).catch(function(e) { console.error(e); fallos.push(f.name); });
+    });
+  }, Promise.resolve()).then(function() { return fallos; });
+}
+
+function adCargarArchivos() {
+  var el = document.getElementById('adm-archivos');
+  if (!adEditId) { el.innerHTML = ''; return; }
+  el.innerHTML = '<div style="font-size:0.82rem;color:var(--gray)">Cargando documentos...</div>';
+  var id = adEditId;
+  sbAdm.from('aspirantes_archivos').select('*').eq('aspirante_id', id).order('created_at').then(function(res) {
+    if (id !== adEditId) return;
+    if (res.error) { el.innerHTML = '<div class="ferr">No se pudieron cargar los documentos.</div>'; return; }
+    adArchivos = res.data || [];
+    if (!adArchivos.length) { el.innerHTML = '<div style="font-size:0.82rem;color:var(--gray)">Este aspirante aún no tiene PDF.</div>'; return; }
+    el.innerHTML = adArchivos.map(function(f) {
+      var mb = f.tamano ? ' · ' + (f.tamano / 1048576).toFixed(1) + ' MB' : '';
+      return '<div class="adm-arch"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis">📄 ' + escInf(f.nombre_archivo || f.ruta) +
+        '<span style="color:var(--gray)">' + mb + '</span></span><span style="display:flex;gap:6px;flex-shrink:0">' +
+        '<button class="btn btn-ghost" onclick=\'adVerArchivo(' + JSON.stringify(f.ruta) + ')\'>Ver</button>' +
+        '<button class="btn btn-danger" onclick=\'adQuitarArchivo(' + JSON.stringify(f.id) + ')\'>Quitar</button></span></div>';
+    }).join('');
+  });
+}
+function adVerArchivo(ruta) {
+  var w = window.open('', '_blank');
+  sbAdm.storage.from(ADM_BUCKET).createSignedUrl(ruta, 600).then(function(res) {
+    if (res.error || !res.data) { if (w) w.close(); toast('No se pudo abrir el PDF', 'red'); return; }
+    if (w) w.location.href = res.data.signedUrl; else window.location.href = res.data.signedUrl;
+  });
+}
+function adQuitarArchivo(archId) {
+  var f = adArchivos.find(function(x) { return x.id === archId; });
+  if (!f) return;
+  pedirPasswordConfirm('¿Quitar el PDF «' + (f.nombre_archivo || '') + '»? Esta acción no se puede deshacer.', function() {
+    loading(true);
+    sbAdm.storage.from(ADM_BUCKET).remove([f.ruta]).then(function() {
+      return sbAdm.from('aspirantes_archivos').delete().eq('id', archId);
+    }).then(function(res) {
+      loading(false);
+      if (res && res.error) { toast('No se pudo quitar el PDF', 'red'); return; }
+      toast('PDF quitado', 'green');
+      adCargarArchivos(); adCargar();
+    });
+  });
+}
+
+function adCargarNotas() {
+  var el = document.getElementById('adm-notas');
+  if (!adEditId) { el.innerHTML = ''; return; }
+  var id = adEditId;
+  sbAdm.from('aspirantes_notas').select('*').eq('aspirante_id', id).order('fecha', { ascending: false }).then(function(res) {
+    if (id !== adEditId) return;
+    if (res.error) { el.innerHTML = '<div class="ferr">No se pudo cargar el seguimiento.</div>'; return; }
+    var rows = res.data || [];
+    el.innerHTML = rows.length ? rows.map(function(n) {
+      var f = new Date(n.fecha).toLocaleString('es-CO', { timeZone: 'America/Bogota', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      return '<div class="adm-nota' + (n.tipo === 'Estado' ? ' estado' : '') + '"><div class="adm-nota-f">' + escInf(f) + '</div>' + escInf(n.texto) + '</div>';
+    }).join('') : '<div style="font-size:0.82rem;color:var(--gray)">Sin notas todavía.</div>';
+  });
+}
+function adAgregarNota() {
+  var t = document.getElementById('adm-nota').value.trim();
+  if (!t || !adEditId) return;
+  sbAdm.from('aspirantes_notas').insert({ aspirante_id: adEditId, tipo: 'Nota', texto: t }).then(function(res) {
+    if (res.error) { toast('No se pudo guardar la nota', 'red'); return; }
+    document.getElementById('adm-nota').value = '';
+    adCargarNotas();
+  });
+}
+
+// ---------- Fase 2: analisis automatico con IA ----------
+var admPendId = null, admPend = [], admAnalisis = null;
+function admUuid() {
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) { var r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });
+}
+function admValidarPdfs(files) {
+  for (var i = 0; i < files.length; i++) {
+    if (!/\.pdf$/i.test(files[i].name) && files[i].type !== 'application/pdf') return '«' + files[i].name + '» no es un PDF.';
+    if (files[i].size > ADM_MAX_MB * 1024 * 1024) return '«' + files[i].name + '» pesa más de ' + ADM_MAX_MB + ' MB.';
+  }
+  return '';
+}
+// Sube sin registrar en la tabla (para aspirantes que aun no existen)
+function admSubirSolo(id, files) {
+  var hechos = [];
+  return files.reduce(function(p, f) {
+    return p.then(function() {
+      var ruta = id + '/' + Date.now() + '_' + adNombreSeguro(f.name);
+      return sbAdm.storage.from(ADM_BUCKET).upload(ruta, f, { contentType: 'application/pdf', upsert: false }).then(function(res) {
+        if (res.error) throw res.error;
+        hechos.push({ ruta: ruta, nombre_archivo: f.name, tamano: f.size });
+      });
+    });
+  }, Promise.resolve()).then(function() { return hechos; });
+}
+function admInvocar(rutas) {
+  return sbAdm.functions.invoke('analizar-hoja-vida', { body: { rutas: rutas.slice(-5), hoy: repHoy() } }).then(function(res) {
+    if (res.error) {
+      var ctx = res.error.context;
+      if (ctx && typeof ctx.json === 'function') {
+        return ctx.json().then(function(j) { throw new Error(j && j.error ? j.error : res.error.message); }, function() { throw res.error; });
+      }
+      throw res.error;
+    }
+    if (!res.data || !res.data.analisis) throw new Error((res.data && res.data.error) || 'La función no devolvió la ficha.');
+    return res.data.analisis;
+  });
+}
+function admFilaDesdeAnalisis(an) {
+  an = an || {};
+  var s = function(v) { v = (v === null || v === undefined) ? '' : String(v).trim(); return v === '' ? null : v; };
+  var fecha = s(an.antecedentes_fecha);
+  if (fecha && !/^\d{4}-\d{2}-\d{2}$/.test(fecha)) fecha = null;
+  var ced = s(an.cedula); if (ced) ced = ced.replace(/[^0-9]/g, '') || null;
+  return {
+    nombre: s(an.nombre), cedula: ced, telefono: s(an.telefono), correo: s(an.correo), ciudad: s(an.ciudad),
+    titulo_pregrado: s(an.titulo_pregrado), posgrado: s(an.posgrado), perfil: s(an.perfil),
+    posibles_cargos: Array.isArray(an.posibles_cargos) ? an.posibles_cargos : [],
+    valoracion: AD_VALOR.indexOf(an.valoracion) >= 0 ? an.valoracion : 'Sin valorar',
+    ley1918: AD_LEY.indexOf(an.ley1918) >= 0 ? an.ley1918 : 'Sin revisar',
+    antecedentes_fecha: fecha, experiencia_primaria: s(an.experiencia_primaria), experiencia_total: s(an.experiencia_total),
+    alertas: s(an.alertas), pros: s(an.pros), contras: s(an.contras), que_pedir: s(an.que_pedir), preguntas: s(an.preguntas)
+  };
+}
+function admPintarResumen(an) {
+  var el = document.getElementById('adm-resumen-ia');
+  if (an && an.resumen) { el.innerHTML = '<b>✨ Resumen del análisis:</b> ' + escInf(an.resumen); el.style.display = 'block'; }
+  else el.style.display = 'none';
+}
+function admAplicarAnalisis(an) {
+  var f = admFilaDesdeAnalisis(an);
+  var soloSiVacio = ['nombre', 'cedula', 'telefono', 'correo', 'ciudad'];
+  Object.keys(AD_CAMPOS).forEach(function(k) {
+    if (!(k in f) || k === 'estado') return;
+    var el = document.getElementById(AD_CAMPOS[k]);
+    if (soloSiVacio.indexOf(k) >= 0 && el.value.trim()) return;
+    if (f[k] !== null && f[k] !== undefined) el.value = f[k];
+  });
+  var sel = document.getElementById('adm-perfil');
+  if (f.perfil && AD_PERFILES.indexOf(f.perfil) >= 0) { sel.value = f.perfil; document.getElementById('adm-perfil-otro').value = ''; }
+  else if (f.perfil) { sel.value = 'Otro'; document.getElementById('adm-perfil-otro').value = f.perfil; }
+  document.querySelectorAll('input[name="adm-cargo"]').forEach(function(ch) { ch.checked = f.posibles_cargos.indexOf(ch.value) !== -1; });
+  admAnalisis = an;
+  admPintarResumen(an);
+  adOtro();
+}
+function admPintarPend() {
+  if (adEditId) return;
+  var el = document.getElementById('adm-archivos');
+  el.innerHTML = admPend.map(function(f) {
+    return '<div class="adm-arch"><span>📄 ' + escInf(f.nombre_archivo) + ' <span style="color:var(--gray)">· se guarda al dar Guardar</span></span>' +
+      '<span><button class="btn btn-ghost" onclick=\'adVerArchivo(' + JSON.stringify(f.ruta) + ')\'>Ver</button></span></div>';
+  }).join('');
+}
+function admDescartarPend() {
+  if (admPend.length && sbAdm) sbAdm.storage.from(ADM_BUCKET).remove(admPend.map(function(f) { return f.ruta; }));
+  admPend = []; admPendId = null;
+}
+function admAnalizar() {
+  var est = document.getElementById('adm-ia-estado');
+  var btn = document.getElementById('adm-ia-btn');
+  var input = document.getElementById('adm-ia-files');
+  var files = Array.prototype.slice.call(input.files || []);
+  var e = admValidarPdfs(files);
+  if (e) { est.innerHTML = '<span style="color:var(--red)">' + escInf(e) + '</span>'; return; }
+  var editando = !!adEditId;
+  if (!files.length && !(editando ? adArchivos.length : admPend.length)) { est.innerHTML = '<span style="color:var(--red)">Elige primero el PDF de la hoja de vida.</span>'; return; }
+  if (!editando && !admPendId) admPendId = admUuid();
+  var id = editando ? adEditId : admPendId;
+  btn.disabled = true;
+  est.textContent = files.length ? 'Subiendo PDF...' : 'Preparando...';
+  admSubirSolo(id, files).then(function(hechos) {
+    input.value = '';
+    if (editando) {
+      return Promise.all(hechos.map(function(h) { return sbAdm.from('aspirantes_archivos').insert({ aspirante_id: id, nombre_archivo: h.nombre_archivo, ruta: h.ruta, tamano: h.tamano }); }))
+        .then(function() { return adArchivos.map(function(a) { return a.ruta; }).concat(hechos.map(function(h) { return h.ruta; })); });
+    }
+    admPend = admPend.concat(hechos); admPintarPend();
+    return admPend.map(function(h) { return h.ruta; });
+  }).then(function(rutas) {
+    est.textContent = 'Analizando la hoja de vida y sus soportes... puede tardar de 30 segundos a 2 minutos.';
+    return admInvocar(rutas);
+  }).then(function(an) {
+    admAplicarAnalisis(an);
+    btn.disabled = false;
+    est.innerHTML = '<span style="color:#15803D;font-weight:700">Listo. Revisa la ficha y dale Guardar.</span>';
+    if (editando) { adCargarArchivos(); }
+  }).catch(function(err) {
+    console.error(err);
+    btn.disabled = false;
+    est.innerHTML = '<span style="color:var(--red)">No se pudo analizar: ' + escInf(adErr(err)) + '</span>';
+    if (editando) adCargarArchivos();
+  });
+}
+
+// ---------- Carga de varias hojas de vida a la vez ----------
+function admLoteElegir() { var i = document.getElementById('adm-lote-files'); i.value = ''; i.click(); }
+function admLote() {
+  var files = Array.prototype.slice.call(document.getElementById('adm-lote-files').files || []);
+  if (!files.length) return;
+  var e = admValidarPdfs(files);
+  if (e) { toast(e, 'red'); return; }
+  var card = document.getElementById('adm-lote-card');
+  var rows = document.getElementById('adm-lote-rows');
+  card.style.display = 'flex';
+  document.getElementById('adm-lote-titulo').textContent = 'Cargando ' + files.length + ' hoja(s) de vida. No cierres esta página hasta que termine.';
+  rows.innerHTML = files.map(function(f, i) {
+    return '<div class="adm-arch"><span>📄 ' + escInf(f.name) + '</span><span id="adm-lote-st-' + i + '" style="color:var(--gray)">En espera</span></div>';
+  }).join('');
+  var st = function(i, html) { document.getElementById('adm-lote-st-' + i).innerHTML = html; };
+  var ok = 0, mal = 0;
+  files.reduce(function(p, f, i) {
+    return p.then(function() {
+      var id = admUuid(), hecho = null;
+      st(i, 'Subiendo...');
+      return admSubirSolo(id, [f]).then(function(h) {
+        hecho = h[0];
+        st(i, 'Analizando...');
+        return admInvocar([hecho.ruta]).then(function(an) { return { an: an }; }, function(err) { return { err: err }; });
+      }).then(function(r) {
+        var hoy = repHoy(), ahora = new Date().toISOString();
+        if (r.err) {
+          return sbAdm.from('aspirantes').insert({ id: id, nombre: 'Revisar: ' + f.name.replace(/\.pdf$/i, ''), estado: 'Recibida', fecha_postulacion: hoy,
+            alertas: '- No se pudo analizar automáticamente: ' + adErr(r.err) }).then(function(x) {
+            if (x.error) throw x.error;
+            return sbAdm.from('aspirantes_archivos').insert({ aspirante_id: id, nombre_archivo: hecho.nombre_archivo, ruta: hecho.ruta, tamano: hecho.tamano });
+          }).then(function() { mal++; st(i, '<span style="color:#B45309;font-weight:700">Guardado sin análisis</span>'); });
+        }
+        return admGuardarFicha(id, r.an, hecho, f.name).then(function(html) { ok++; st(i, html); });
+      }).catch(function(err) {
+        console.error(err); mal++;
+        if (hecho) sbAdm.storage.from(ADM_BUCKET).remove([hecho.ruta]);
+        st(i, '<span style="color:var(--red);font-weight:700">Error: ' + escInf(adErr(err)) + '</span>');
+      }).then(function() { return adCargar(); });
+    });
+  }, Promise.resolve()).then(function() {
+    document.getElementById('adm-lote-titulo').textContent = 'Terminado: ' + ok + ' analizada(s)' + (mal ? ', ' + mal + ' para revisar' : '') + '.';
+    toast('Carga terminada', 'green');
+  });
+}
+
+// Crea o actualiza un aspirante a partir de un analisis (de Claude o de la funcion).
+// hecho = {ruta, nombre_archivo, tamano} o null. Devuelve el texto de estado.
+function admGuardarFicha(id, an, hecho, etiqueta) {
+  an = Object.assign({}, an);
+  var fotoDato = typeof an.foto === 'string' && /^data:image\//.test(an.foto) ? an.foto : null;
+  var verificado = an.__verificado;
+  delete an.foto; delete an.__verificado;
+  if (fotoDato) return admGuardarFicha(id, an, hecho, etiqueta).then(function(html) {
+    var ced = String(an.cedula || '').replace(/\D/g, '');
+    var dueno = ced ? adRows.find(function(x) { return String(x.cedula || '') === ced; }) : null;
+    var destino = dueno ? dueno.id : id;
+    return fetch(fotoDato).then(function(r) { return r.blob(); }).then(function(b) { return admFotoSubir(destino, b, true); })
+      .then(function() { return html + ' <span style="color:var(--gray)">· con foto</span>'; })
+      .catch(function(e) { console.error(e); return html + ' <span style="color:#B45309">· la foto no se pudo guardar</span>'; });
+  });
+  var hoy = repHoy(), ahora = new Date().toISOString();
+  var fila = admFilaDesdeAnalisis(an);
+  var regArchivo = function(aid) {
+    return hecho ? sbAdm.from('aspirantes_archivos').insert({ aspirante_id: aid, nombre_archivo: hecho.nombre_archivo, ruta: hecho.ruta, tamano: hecho.tamano }) : Promise.resolve();
+  };
+  var dup = fila.cedula ? adRows.find(function(x) { return x.cedula === fila.cedula; }) : null;
+  if (dup) {
+    var upd = Object.assign({}, fila, { analisis: an, updated_at: ahora });
+    delete upd.nombre; delete upd.cedula;
+    ['telefono', 'correo', 'ciudad'].forEach(function(k) { if (dup[k] || !upd[k]) delete upd[k]; });
+    return sbAdm.from('aspirantes').update(upd).eq('id', dup.id).then(function(x) {
+      if (x.error) throw x.error;
+      if (!hecho) return;
+      return sbAdm.from('aspirantes_archivos').select('id').eq('aspirante_id', dup.id).eq('nombre_archivo', hecho.nombre_archivo).then(function(ya) {
+        if (ya.data && ya.data.length) { sbAdm.storage.from(ADM_BUCKET).remove([hecho.ruta]); return; }
+        return regArchivo(dup.id);
+      });
+    }).then(function() {
+      return sbAdm.from('aspirantes_notas').insert({ aspirante_id: dup.id, tipo: 'Estado', texto: 'Se actualizó el análisis' + (etiqueta ? ' (' + etiqueta + ')' : '') + '.' });
+    }).then(function() { return '<span style="color:#1D4ED8;font-weight:700">Ya existía: se actualizó ' + escInf(dup.nombre) + '</span>'; });
+  }
+  // La lista en pantalla puede estar desactualizada (otra sesión agregó al aspirante): confirmar en la base antes de crear.
+  if (fila.cedula && !verificado) {
+    return sbAdm.from('aspirantes').select('*').eq('cedula', fila.cedula).limit(1).then(function(q) {
+      if (q.error) throw q.error;
+      if (q.data && q.data.length && !adRows.some(function(x) { return x.id === q.data[0].id; })) adRows.push(q.data[0]);
+      return admGuardarFicha(id, Object.assign({}, an, { __verificado: true }), hecho, etiqueta);
+    });
+  }
+  var nuevo = Object.assign({ id: id, estado: 'Recibida', fecha_postulacion: hoy, analisis: an, updated_at: ahora }, fila);
+  if (!nuevo.nombre) nuevo.nombre = 'Revisar: ' + String(etiqueta || 'sin nombre').replace(/\.pdf$/i, '');
+  return sbAdm.from('aspirantes').insert(nuevo).then(function(x) {
+    if (x.error) throw x.error;
+    return regArchivo(id);
+  }).then(function() {
+    return sbAdm.from('aspirantes_notas').insert({ aspirante_id: id, tipo: 'Estado', texto: 'Postulación registrada con el análisis de Claude' + (etiqueta ? ' (' + etiqueta + ')' : '') + '.' });
+  }).then(function() { return '<span style="color:#15803D;font-weight:700">Listo: ' + escInf(nuevo.nombre) + '</span>'; });
+}
+
+// ---------- Importar el analisis que Claude entrega en el chat ----------
+function admImpAbrir() {
+  var c = document.getElementById('adm-imp-card');
+  c.style.display = 'flex';
+  document.getElementById('adm-imp-err').textContent = '';
+  c.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  setTimeout(function() { document.getElementById('adm-imp-txt').focus(); }, 300);
+}
+function admImpNorm(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\.pdf$/, '').replace(/[^a-z0-9]+/g, ''); }
+function admImpLeer(txt) {
+  txt = String(txt || '').trim().replace(/^```[a-z]*\s*/i, '').replace(/```\s*$/, '').trim();
+  var j = JSON.parse(txt);
+  var items = Array.isArray(j) ? j : (Array.isArray(j.aspirantes) ? j.aspirantes : [j]);
+  return items.filter(function(x) { return x && typeof x === 'object'; });
+}
+// Empareja cada aspirante con su PDF: por nombre de archivo y, si no, por su nombre.
+function admImpEmparejar(items, files) {
+  var libres = files.slice(), out = [];
+  items.forEach(function(it) {
+    var pick = -1, arch = admImpNorm(it.archivo);
+    if (arch) pick = libres.findIndex(function(f) { var n = admImpNorm(f.name); return n === arch || n.indexOf(arch) >= 0 || arch.indexOf(n) >= 0; });
+    if (pick < 0 && it.nombre) {
+      var pals = adNorm(it.nombre).split(/\s+/).filter(function(w) { return w.length > 2; });
+      pick = libres.findIndex(function(f) {
+        var n = adNorm(f.name), c = 0;
+        pals.forEach(function(w) { if (n.indexOf(w) >= 0) c++; });
+        return c >= 2;
+      });
+    }
+    out.push(pick >= 0 ? libres.splice(pick, 1)[0] : null);
+  });
+  if (items.length === 1 && !out[0] && libres.length === 1) out[0] = libres.shift();
+  return { pares: out, sobrantes: libres };
+}
+function admImportar() {
+  var err = document.getElementById('adm-imp-err');
+  err.textContent = '';
+  var items;
+  try { items = admImpLeer(document.getElementById('adm-imp-txt').value); }
+  catch (e) { err.textContent = 'No se pudo leer el análisis. Copia completo el bloque de código que te dio Claude, sin agregarle nada.'; return; }
+  if (!items.length) { err.textContent = 'El análisis está vacío.'; return; }
+  var files = Array.prototype.slice.call(document.getElementById('adm-imp-files').files || []);
+  var e = admValidarPdfs(files);
+  if (e) { err.textContent = e; return; }
+  var em = admImpEmparejar(items, files);
+  var btn = document.getElementById('adm-imp-btn');
+  btn.disabled = true;
+  var card = document.getElementById('adm-lote-card');
+  var rows = document.getElementById('adm-lote-rows');
+  card.style.display = 'flex';
+  document.getElementById('adm-lote-titulo').textContent = 'Importando ' + items.length + ' aspirante(s)...';
+  rows.innerHTML = items.map(function(it, i) {
+    var f = em.pares[i];
+    return '<div class="adm-arch"><span>🧑‍🏫 ' + escInf(it.nombre || 'Sin nombre') + '<span style="color:var(--gray)"> · ' + (f ? '📄 ' + escInf(f.name) : 'sin PDF') +
+      '</span></span><span id="adm-lote-st-' + i + '" style="color:var(--gray)">En espera</span></div>';
+  }).join('') + em.sobrantes.map(function(f) {
+    return '<div class="adm-arch"><span>📄 ' + escInf(f.name) + '</span><span style="color:#B45309;font-weight:700">No se encontró su aspirante en el análisis</span></div>';
+  }).join('');
+  var st = function(i, html) { document.getElementById('adm-lote-st-' + i).innerHTML = html; };
+  var ok = 0, mal = 0;
+  items.reduce(function(p, it, i) {
+    return p.then(function() {
+      var id = admUuid(), f = em.pares[i], hecho = null;
+      st(i, f ? 'Subiendo PDF...' : 'Guardando...');
+      return (f ? admSubirSolo(id, [f]) : Promise.resolve([])).then(function(h) {
+        hecho = h[0] || null;
+        st(i, 'Guardando...');
+        return admGuardarFicha(id, it, hecho, f ? f.name : '');
+      }).then(function(html) { ok++; st(i, html); }).catch(function(e2) {
+        console.error(e2); mal++;
+        if (hecho) sbAdm.storage.from(ADM_BUCKET).remove([hecho.ruta]);
+        st(i, '<span style="color:var(--red);font-weight:700">Error: ' + escInf(adErr(e2)) + '</span>');
+      }).then(function() { return adCargar(); });
+    });
+  }, Promise.resolve()).then(function() {
+    btn.disabled = false;
+    document.getElementById('adm-lote-titulo').textContent = 'Terminado: ' + ok + ' importado(s)' + (mal ? ', ' + mal + ' con error' : '') + '.';
+    if (!mal) { document.getElementById('adm-imp-txt').value = ''; document.getElementById('adm-imp-files').value = ''; document.getElementById('adm-imp-card').style.display = 'none'; }
+    toast('Importación terminada', mal ? 'red' : 'green');
+  });
+}
+
+// ---------- Proceso de seleccion: entrevista, psicotecnicas y decision ----------
+var AD_ENT_RES = ['Programada', 'Realizada', 'No asistió', 'Cancelada'];
+var AD_PSI_RES = ['Pendiente de resultado', 'Favorable', 'Con observaciones', 'Desfavorable'];
+var AD_DEC = ['Admitido', 'Rechazado', 'Banco de elegibles'];
+var AD_DEC_ESTADO = { 'Admitido': 'Admitido', 'Rechazado': 'No admitido', 'Banco de elegibles': 'Banco de elegibles' };
+function admOptsSel(arr, val, primero) {
+  return (primero ? '<option value="">' + escInf(primero) + '</option>' : '') +
+    arr.map(function(t) { return '<option' + (t === val ? ' selected' : '') + '>' + escInf(t) + '</option>'; }).join('');
+}
+function admVistaProceso(a) {
+  var p = a.proceso || {}, e = p.entrevista || {}, s = p.psicotecnicas || {}, d = p.decision || {};
+  var id = JSON.stringify(a.id);
+  var estE = e.fecha ? (e.resultado || 'Programada') + ' · ' + adFecha(e.fecha) + (e.hora ? ' ' + e.hora : '') : 'Sin programar';
+  var estS = s.fecha ? (s.resultado || 'Pendiente de resultado') + ' · enviada ' + adFecha(s.fecha) : 'Sin enviar';
+  var estD = d.decision ? d.decision + (d.fecha ? ' · ' + adFecha(d.fecha) : '') : 'Sin decisión';
+  var clsE = e.resultado === 'Realizada' ? ' hecho' : (e.resultado === 'No asistió' || e.resultado === 'Cancelada') ? ' alerta' : '';
+  var clsS = (s.resultado === 'Favorable' || s.resultado === 'Con observaciones') ? ' hecho' : s.resultado === 'Desfavorable' ? ' alerta' : '';
+  var clsD = d.decision === 'Admitido' || d.decision === 'Banco de elegibles' ? ' hecho' : d.decision === 'Rechazado' ? ' alerta' : '';
+  return '<div class="adm-v-sec"><h4>Proceso de selección</h4><div class="adm-proc">' +
+    '<div class="adm-paso' + clsE + '"><div class="adm-paso-h"><span class="adm-paso-t">1. Entrevista</span><span class="adm-paso-e">' + escInf(estE) + '</span></div>' +
+      '<div class="fila"><div><label>Fecha</label><input type="date" id="adm-p-ent-fecha" value="' + escInf(e.fecha || '') + '"></div>' +
+      '<div><label>Hora</label><input type="time" id="adm-p-ent-hora" value="' + escInf(e.hora || '') + '"></div></div>' +
+      '<div><label>Resultado</label><select id="adm-p-ent-res">' + admOptsSel(AD_ENT_RES, e.resultado || 'Programada') + '</select></div>' +
+      '<div><label>Notas de la entrevista</label><textarea id="adm-p-ent-not" placeholder="Quién la hizo, impresiones, acuerdos...">' + escInf(e.notas || '') + '</textarea></div>' +
+      '<button class="btn btn-ghost" onclick=\'admGuardarPaso(' + id + ', "entrevista")\'>Guardar entrevista</button></div>' +
+    '<div class="adm-paso' + clsS + '"><div class="adm-paso-h"><span class="adm-paso-t">2. Pruebas psicotécnicas</span><span class="adm-paso-e">' + escInf(estS) + '</span></div>' +
+      '<div><label>Fecha en que se envió</label><input type="date" id="adm-p-psi-fecha" value="' + escInf(s.fecha || '') + '"></div>' +
+      '<div><label>Resultado</label><select id="adm-p-psi-res">' + admOptsSel(AD_PSI_RES, s.resultado || 'Pendiente de resultado') + '</select></div>' +
+      '<div><label>Observaciones</label><textarea id="adm-p-psi-obs" placeholder="Quién aplicó la prueba, resultado, recomendaciones...">' + escInf(s.observaciones || '') + '</textarea></div>' +
+      '<button class="btn btn-ghost" onclick=\'admGuardarPaso(' + id + ', "psicotecnicas")\'>Guardar pruebas</button></div>' +
+    '<div class="adm-paso' + clsD + '"><div class="adm-paso-h"><span class="adm-paso-t">3. Decisión final</span><span class="adm-paso-e">' + escInf(estD) + '</span></div>' +
+      '<div class="fila"><div><label>Decisión</label><select id="adm-p-dec">' + admOptsSel(AD_DEC, d.decision || '', 'Seleccionar...') + '</select></div>' +
+      '<div><label>Fecha</label><input type="date" id="adm-p-dec-fecha" value="' + escInf(d.fecha || repHoy()) + '"></div></div>' +
+      '<div><label>Justificación</label><textarea id="adm-p-dec-just" placeholder="Por qué se admite, se rechaza o queda en el banco...">' + escInf(d.justificacion || '') + '</textarea></div>' +
+      '<button class="btn btn-primary" onclick=\'admGuardarPaso(' + id + ', "decision")\'>Guardar decisión</button></div>' +
+  '</div></div>';
+}
+function admGuardarPaso(id, paso) {
+  var a = adRows.find(function(x) { return x.id === id; });
+  if (!a) return;
+  var v = function(k) { var el = document.getElementById(k); return el ? el.value.trim() : ''; };
+  var proceso = JSON.parse(JSON.stringify(a.proceso || {}));
+  var estado = a.estado, nota = '', iEst = function(e) { return AD_ESTADOS.indexOf(e); };
+  if (paso === 'entrevista') {
+    if (!v('adm-p-ent-fecha')) { toast('Escribe la fecha de la entrevista', 'red'); return; }
+    proceso.entrevista = { fecha: v('adm-p-ent-fecha'), hora: v('adm-p-ent-hora'), resultado: v('adm-p-ent-res'), notas: v('adm-p-ent-not') };
+    if (iEst(estado) < iEst('Entrevista')) estado = 'Entrevista';
+    nota = 'Entrevista: ' + proceso.entrevista.resultado.toLowerCase() + ' para el ' + adFecha(proceso.entrevista.fecha) +
+      (proceso.entrevista.hora ? ' a las ' + proceso.entrevista.hora : '') + '.' + (proceso.entrevista.notas ? '\n' + proceso.entrevista.notas : '');
+  } else if (paso === 'psicotecnicas') {
+    if (!v('adm-p-psi-fecha')) { toast('Escribe la fecha en que se envió a las pruebas', 'red'); return; }
+    proceso.psicotecnicas = { fecha: v('adm-p-psi-fecha'), resultado: v('adm-p-psi-res'), observaciones: v('adm-p-psi-obs') };
+    if (iEst(estado) < iEst('Pruebas psicotécnicas')) estado = 'Pruebas psicotécnicas';
+    nota = 'Pruebas psicotécnicas (enviada el ' + adFecha(proceso.psicotecnicas.fecha) + '): ' + proceso.psicotecnicas.resultado.toLowerCase() + '.' +
+      (proceso.psicotecnicas.observaciones ? '\n' + proceso.psicotecnicas.observaciones : '');
+  } else {
+    if (!v('adm-p-dec')) { toast('Elige la decisión', 'red'); return; }
+    if (!v('adm-p-dec-just')) { toast('Escribe la justificación de la decisión', 'red'); return; }
+    proceso.decision = { decision: v('adm-p-dec'), fecha: v('adm-p-dec-fecha') || repHoy(), justificacion: v('adm-p-dec-just') };
+    estado = AD_DEC_ESTADO[proceso.decision.decision] || estado;
+    nota = 'Decisión: ' + proceso.decision.decision.toUpperCase() + ' (' + adFecha(proceso.decision.fecha) + ').\nJustificación: ' + proceso.decision.justificacion;
+  }
+  var antes = a.estado;
+  loading(true);
+  sbAdm.from('aspirantes').update({ proceso: proceso, estado: estado, updated_at: new Date().toISOString() }).eq('id', id).then(function(res) {
+    if (res.error) {
+      loading(false);
+      if (/proceso/i.test(res.error.message || '')) toast('Falta ejecutar en Supabase el SQL del proceso de selección', 'red');
+      else toast('No se pudo guardar: ' + adErr(res.error), 'red');
+      return;
+    }
+    // Cada paso (entrevista, pruebas, decisión) tiene una sola nota en el seguimiento:
+    // si ya existe se actualiza (y se borran repeticiones viejas); si no, se crea.
+    var prefijo = { entrevista: 'Entrevista:', psicotecnicas: 'Pruebas psicotécnicas', decision: 'Decisión:' }[paso];
+    return sbAdm.from('aspirantes_notas').select('id,texto,fecha').eq('aspirante_id', id).eq('tipo', 'Nota')
+      .like('texto', prefijo + '%').order('fecha', { ascending: false }).then(function(q) {
+        var previas = (q && q.data) || [];
+        var ops = [];
+        if (previas.length) {
+          ops.push(sbAdm.from('aspirantes_notas').update({ texto: nota, fecha: new Date().toISOString() }).eq('id', previas[0].id));
+          var sobran = previas.slice(1).map(function(n) { return n.id; });
+          if (sobran.length) ops.push(sbAdm.from('aspirantes_notas').delete().in('id', sobran));
+        } else {
+          ops.push(sbAdm.from('aspirantes_notas').insert({ aspirante_id: id, tipo: 'Nota', texto: nota }));
+        }
+        if (antes !== estado) ops.push(sbAdm.from('aspirantes_notas').insert({ aspirante_id: id, tipo: 'Estado', texto: 'Cambio de estado: ' + antes + ' → ' + estado + '.' }));
+        return Promise.all(ops);
+      }).then(function(rs) {
+        var err = (rs || []).find(function(r) { return r && r.error; });
+        loading(false);
+        if (err) toast('Se guardó el paso, pero no se pudo actualizar el seguimiento', 'red');
+        else toast('Guardado', 'green');
+        return adCargar();
+      });
+  });
+}
+
+// ---------- Fotos de los aspirantes ----------
+var adFotoUrl = {};
+function adIniciales(n) {
+  return String(n || '?').replace(/^Revisar:\s*/i, '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map(function(w) { return w[0]; }).join('').toUpperCase() || '?';
+}
+function adAvatar(a, tam) {
+  var url = a.foto ? adFotoUrl[a.foto] : null;
+  return '<span class="adm-av ' + tam + '" data-foto="' + escInf(a.foto || '') + '">' + (url ? '<img src="' + escInf(url) + '" alt="">' : escInf(adIniciales(a.nombre))) + '</span>';
+}
+function admFotosPintar() {
+  document.querySelectorAll('#page-admision .adm-av[data-foto]').forEach(function(el) {
+    var u = adFotoUrl[el.getAttribute('data-foto')];
+    if (u && !el.querySelector('img')) el.innerHTML = '<img src="' + escInf(u) + '" alt="">';
+  });
+}
+function admFotosCargar() {
+  var faltan = adRows.map(function(a) { return a.foto; }).filter(function(f) { return f && !adFotoUrl[f]; });
+  if (!faltan.length) return Promise.resolve();
+  return sbAdm.storage.from(ADM_BUCKET).createSignedUrls(faltan, 6 * 3600).then(function(res) {
+    (res.data || []).forEach(function(x) { if (x.signedUrl && x.path) adFotoUrl[x.path] = x.signedUrl; });
+    admFotosPintar();
+  }).catch(function(e) { console.error(e); });
+}
+// Recorta al centro (un poco hacia arriba, donde suele estar la cara) y deja un JPG de 400 x 400.
+function admFotoPreparar(blob) {
+  return new Promise(function(ok, mal) {
+    var img = new Image(), u = URL.createObjectURL(blob);
+    img.onload = function() {
+      var w = img.naturalWidth, h = img.naturalHeight, lado = Math.min(w, h);
+      var sx = (w - lado) / 2, sy = h > w ? Math.max(0, Math.min(h - lado, (h - lado) * 0.3)) : 0;
+      var c = document.createElement('canvas'); c.width = c.height = 400;
+      var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 400, 400);
+      g.drawImage(img, sx, sy, lado, lado, 0, 0, 400, 400);
+      URL.revokeObjectURL(u);
+      c.toBlob(function(b) { b ? ok(b) : mal(new Error('No se pudo procesar la imagen')); }, 'image/jpeg', 0.85);
+    };
+    img.onerror = function() { URL.revokeObjectURL(u); mal(new Error('El archivo no es una imagen válida')); };
+    img.src = u;
+  });
+}
+function admFotoSubir(id, blob, silencioso) {
+  var ruta = 'fotos/' + id + '.jpg';
+  return admFotoPreparar(blob).then(function(jpg) {
+    return sbAdm.storage.from(ADM_BUCKET).upload(ruta, jpg, { upsert: true, contentType: 'image/jpeg', cacheControl: '60' });
+  }).then(function(r) {
+    if (r.error) throw r.error;
+    return sbAdm.from('aspirantes').update({ foto: ruta }).eq('id', id);
+  }).then(function(r) {
+    if (r.error) {
+      if (/foto/.test(r.error.message || '') && /column/i.test(r.error.message || '')) throw new Error('Falta ejecutar en Supabase el SQL de fotos (admision_fotos.sql).');
+      throw r.error;
+    }
+    delete adFotoUrl[ruta];
+    var a = adRows.find(function(x) { return x.id === id; });
+    if (a) a.foto = ruta;
+    if (!silencioso) { toast('Foto guardada', 'green'); adRender(); }
+  });
+}
+function admFotoElegir(id) {
+  var inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = 'image/*';
+  inp.onchange = function() {
+    var f = inp.files && inp.files[0];
+    if (!f) return;
+    loading(true);
+    admFotoSubir(id, f).catch(function(e) { console.error(e); toast(adErr(e) || 'No se pudo guardar la foto', 'red'); }).then(function() { loading(false); });
+  };
+  inp.click();
+}
+function admFotoQuitar(id) {
+  var a = adRows.find(function(x) { return x.id === id; });
+  if (!a || !a.foto) return;
+  var ruta = a.foto;
+  sbAdm.from('aspirantes').update({ foto: null }).eq('id', id).then(function(r) {
+    if (r.error) { toast('No se pudo quitar la foto', 'red'); return; }
+    sbAdm.storage.from(ADM_BUCKET).remove([ruta]);
+    delete adFotoUrl[ruta]; a.foto = null;
+    toast('Foto quitada', 'green'); adRender();
+  });
+}
+// Pegar una foto (Ctrl + V) mientras se ve la ficha de un aspirante.
+document.addEventListener('paste', function(ev) {
+  var pag = document.getElementById('page-admision');
+  if (!pag || pag.offsetParent === null || !adSelId || adModoForm) return;
+  var t = ev.target;
+  if (t && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && t.type !== 'file'))) return;
+  var items = (ev.clipboardData && ev.clipboardData.items) || [];
+  var img = null;
+  for (var i = 0; i < items.length; i++) if (items[i].kind === 'file' && /^image\//.test(items[i].type)) { img = items[i].getAsFile(); break; }
+  if (!img) return;
+  ev.preventDefault();
+  var id = adSelId;
+  loading(true);
+  admFotoSubir(id, img).catch(function(e) { console.error(e); toast(adErr(e) || 'No se pudo guardar la foto', 'red'); }).then(function() { loading(false); });
+});
+
+function adEliminar() {
+  if (!adEditId) return;
+  var a = adRows.find(function(x) { return x.id === adEditId; });
+  var id = adEditId;
+  pedirPasswordConfirm('¿Eliminar a ' + (a ? a.nombre : 'este aspirante') + ' con todos sus PDF y su seguimiento? Esta acción no se puede deshacer.', function() {
+    loading(true);
+    sbAdm.from('aspirantes_archivos').select('ruta').eq('aspirante_id', id).then(function(res) {
+      var rutas = (res.data || []).map(function(x) { return x.ruta; });
+      if (a && a.foto) rutas.push(a.foto);
+      return rutas.length ? sbAdm.storage.from(ADM_BUCKET).remove(rutas) : null;
+    }).then(function() {
+      return sbAdm.from('aspirantes').delete().eq('id', id);
+    }).then(function(res) {
+      loading(false);
+      if (res && res.error) { toast('No se pudo eliminar', 'red'); return; }
+      toast('Aspirante eliminado', 'green');
+      adSelId = null; adCerrarForm(); adCargar();
+    });
+  });
 }
 </script>
 <div id="print-area"></div>
